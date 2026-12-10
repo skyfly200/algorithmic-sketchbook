@@ -1,0 +1,17 @@
+{
+  "title": "Kīlauea Night Lava",
+  "description": "Halemaʻumaʻu after dark as one continuous surface: a single ping-pong field holds crust thickness and melt temperature, and colour is a continuous function of both, so there is no crust layer over a melt layer and no plate texture. Strain from the flow's shear opens fracture lines in the crust; the heat beneath shows through, then re-crusts. Cracks and ropes are lit by one directional light from a heightfield normal. Tap or drag to tear a gash that wells up and re-crusts (no glow halo). Controls: flow speed, heat, crust cover, branching, glow, plus presets River channels, Lava lake, Pāhoehoe ropes and ʻAʻā rubble field, and a temperature scale. Press R to restart the field.",
+  "tags": [
+    "lava",
+    "volcano",
+    "simulation",
+    "night",
+    "interactive",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-10"
+}
