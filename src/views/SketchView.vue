@@ -1,4 +1,5 @@
 <script setup>
+import { midiPresetSources } from '../../sketches/_lib/midiPresets.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSketchStore } from '../stores/sketches'
@@ -200,7 +201,7 @@ function addLearnMapping() {
 // set up in Settings, then appears as a single entry (channel chosen globally).
 const sourceOptions = computed(() => {
   const base = INPUT_SOURCES.filter((s) => !s.startsWith('midi.'))
-  return settings.midiEnabled ? [...base, 'midi.cc1', 'midi.note', 'midi.velocity'] : base
+  return settings.midiEnabled ? [...base, 'midi.cc1', 'midi.note', 'midi.velocity', ...midiPresetSources(settings.midiPreset)] : base
 })
 const numericParams = computed(() =>
   Object.keys(controls.value?.schema ?? {}).filter(

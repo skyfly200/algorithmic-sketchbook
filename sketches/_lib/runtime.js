@@ -49,6 +49,7 @@
  */
 import { createBeatDetector } from './beat.js'
 import { shapeSource, applyMapping } from './mapping.js'
+import { midiAliasCC } from './midiPresets.js'
 import { createMidiInput, createLeapInput, createArtnetInput, createRemoteInput } from './inputs.js'
 
 // GPU power hint. When the app asks for it (?gpu=high, driven by the global
@@ -497,6 +498,8 @@ export function createRuntime() {
     }
     return 0
   }
+  let midiPreset = ''
+  try { midiPreset = new URLSearchParams(location.search).get('midipreset') || '' } catch { /* ignore */ }
   function sourceValue(source, now) {
     // Legacy alias: 'beat.*' was renamed to 'audio.*'; old saved scenes and
     // mappings keep working.
@@ -504,6 +507,10 @@ export function createRuntime() {
     // Numbered families: any midi.ccN / artnet.chN resolves, not just the few
     // listed in INPUT_SOURCES.
     if (s.startsWith('midi.cc')) return midi.state.cc[parseInt(s.slice(7), 10)] ?? 0
+    if (midiPreset && s.startsWith('midi.')) {
+      const cc = midiAliasCC(midiPreset, s) // midi.fader3 etc. under the chosen controller preset
+      if (cc !== undefined) return midi.state.cc[cc] ?? 0
+    }
     if (s.startsWith('artnet.ch')) return artnet.state.ch[parseInt(s.slice(9), 10) - 1] ?? 0
     if (s.startsWith('remote.')) return remote.state[s.slice(7)] ?? 0 // phone / OSC (any key)
     const aud = (x) => Math.min(1, x * audioGain) // input sensitivity on the bands

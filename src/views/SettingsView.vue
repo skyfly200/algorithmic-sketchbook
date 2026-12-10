@@ -8,6 +8,7 @@ import { HARMONIES, gradientCss } from '../lib/colorTheory'
 // The "filter" sketches are effects that process another image, not standalone
 // generators — they don't belong in the random/Autopilot source pool.
 import { FILTER_SLUG_SET } from '../registry/filters'
+import { midiPresetList } from '../../sketches/_lib/midiPresets.js'
 import { exportBackup, readBackupFile, applyBackup } from '../lib/backup'
 
 const router = useRouter()
@@ -438,6 +439,18 @@ async function onPickFile(e) {
             hide-details
             style="max-width: 200px"
             @update:model-value="settings.setMidiChannel($event)"
+          />
+          <v-select
+            :model-value="settings.midiPreset"
+            :items="midiPresetList()"
+            item-title="label"
+            item-value="id"
+            label="Controller preset"
+            density="compact"
+            variant="outlined"
+            hide-details
+            style="max-width: 260px"
+            @update:model-value="settings.setMidiPreset($event)"
           />
           <v-btn size="small" variant="text" prepend-icon="mdi-midi-port" @click="enableMidi">Re-scan</v-btn>
           <v-btn size="small" variant="text" color="error" @click="disableMidi">Turn off MIDI</v-btn>

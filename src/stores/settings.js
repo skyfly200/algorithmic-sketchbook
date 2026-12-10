@@ -39,6 +39,7 @@ export const useSettingsStore = defineStore('settings', {
       audioDeviceId: s.audioDeviceId ?? '', // preferred mic ('' = system default)
       midiEnabled: s.midiEnabled ?? false, // has the user set MIDI up? (hides it in input lists until then)
       midiChannel: s.midiChannel ?? 0, // 0 = all channels, 1..16 = a specific channel
+      midiPreset: s.midiPreset ?? '', // controller preset id ('' = raw CC numbers only)
       highPerformance: s.highPerformance ?? false, // hint WebGL toward the dedicated GPU
       // Opt-in AI "smart mode" for the natural-language patch designer. The key
       // is the user's own Claude API key, kept only in their browser's
@@ -67,7 +68,7 @@ export const useSettingsStore = defineStore('settings', {
     persist() {
       const data = {
         tutorials: this.tutorials, seen: this.seen, favorites: this.favorites, persistEditors: this.persistEditors,
-        audioDeviceId: this.audioDeviceId, midiEnabled: this.midiEnabled, midiChannel: this.midiChannel,
+        audioDeviceId: this.audioDeviceId, midiEnabled: this.midiEnabled, midiChannel: this.midiChannel, midiPreset: this.midiPreset,
         highPerformance: this.highPerformance,
         aiKey: this.aiKey, aiModel: this.aiModel, aiSmart: this.aiSmart,
         mapKey: this.mapKey, mapProvider: this.mapProvider, googleClientId: this.googleClientId,
@@ -90,6 +91,7 @@ export const useSettingsStore = defineStore('settings', {
     // threaded into sketches via URL params).
     setAudioDevice(id) { this.audioDeviceId = id || ''; this.persist() },
     setMidiEnabled(on) { this.midiEnabled = !!on; this.persist() },
+    setMidiPreset(id) { this.midiPreset = id || ''; this.persist() },
     setMidiChannel(ch) { this.midiChannel = Math.max(0, Math.min(16, ch | 0)); this.persist() },
     // Ask the browser to run WebGL sketches on the dedicated GPU rather than the
     // integrated one. Threaded into sketches as ?gpu=high; takes effect on reload.

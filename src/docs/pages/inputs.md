@@ -59,7 +59,11 @@ cymatics) also take the raw FFT directly for physically-driven standing waves.
 ## Setting up the hardware inputs
 
 - **MIDI** works in browsers that support the Web MIDI API — plug in a
-  controller and its CCs resolve automatically as `midi.ccN`.
+  controller and its CCs resolve automatically as `midi.ccN`. In Settings → MIDI
+  you can also pick a **controller preset** (currently Korg nanoKONTROL Studio)
+  that adds friendly names: `midi.fader1`–`8`, `midi.knob1`–`8`, `midi.solo1`–`8`,
+  `midi.mute1`–`8`, `midi.rec1`–`8` and the transport (`midi.play`, `midi.stop`,
+  `midi.rewind`, `midi.forward`, `midi.record`, `midi.cycle`, …).
 - **Leap Motion Controller** needs the Ultraleap tracking service running
   locally; the runtime connects to its websocket and exposes hand position and
   pinch/grab.
