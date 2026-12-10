@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hydra Live</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #ed { position: fixed; left: 0; right: 0; bottom: 0; height: 40vh; display: none; flex-direction: column;
+        background: rgba(0,0,0,.78); color: #e8e8e8; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+      #ed.open { display: flex; }
+      #code { flex: 1; resize: none; border: 0; outline: 0; padding: 10px; background: transparent; color: inherit;
+        font: inherit; tab-size: 2; }
+      #bar { padding: 4px 10px; font-size: 11px; opacity: .8; display: flex; gap: 12px; }
+      #err { color: #ff7b7b; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <div id="ed">
+      <textarea id="code" spellcheck="false"></textarea>
+      <div id="bar"><span>Ctrl/Cmd+Enter run · E toggle editor · vars: p1 p2 p3 p4 pulse low mid high</span><span id="err"></span></div>
+    </div>
+    <script type="module" src="./sketch.js"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "title": "Hydra Live",
+  "description": "Live-code visuals with Hydra (hydra-synth). Press E to open the editor, Ctrl/Cmd+Enter to run. The sketch's sliders appear in code as p1..p4, and the audio and MIDI inputs as pulse, low, mid, high, so the mapping editor, MIDI learn and scenes all drive your patch.",
+  "tags": ["live-coding", "hydra", "shader", "audio-reactive", "interactive"],
+  "tech": ["webgl", "hydra"],
+  "created": "2026-12-10"
+}
