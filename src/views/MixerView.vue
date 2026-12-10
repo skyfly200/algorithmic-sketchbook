@@ -8,6 +8,7 @@
  * Each layer keeps its own runtime, so its params/input-mappings still drive it
  * — the composite is therefore input-reactive through its layers.
  */
+import { midiPresetSources } from '../../sketches/_lib/midiPresets.js'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSketchStore } from '../stores/sketches'
@@ -93,7 +94,7 @@ function srcFor(slug) {
 // Mapping sources: MIDI hidden until set up in Settings, then one entry.
 const sourceOptions = computed(() => {
   const base = INPUT_SOURCES.filter((src) => !src.startsWith('midi.'))
-  return settings.midiEnabled ? [...base, 'midi.cc1', 'midi.note', 'midi.velocity'] : base
+  return settings.midiEnabled ? [...base, 'midi.cc1', 'midi.note', 'midi.velocity', ...midiPresetSources(settings.midiPreset)] : base
 })
 function title(slug) {
   return store.bySlug(slug)?.title ?? slug

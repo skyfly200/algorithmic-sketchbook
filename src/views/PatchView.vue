@@ -180,7 +180,7 @@ async function loadSystemFonts() {
 // ../lib/patch/{constants,shapes}.js.
 // Input sources grouped for the pickers (per-category optgroups). The grouping
 // (incl. MIDI hidden until set up) lives in ../lib/inputParams.js.
-const INPUT_GROUPS = computed(() => groupInputSources(INPUT_SOURCES, { midiEnabled: settings.midiEnabled }))
+const INPUT_GROUPS = computed(() => groupInputSources(INPUT_SOURCES, { midiEnabled: settings.midiEnabled, midiPreset: settings.midiPreset }))
 
 // --- persisted graph ---
 const STORE_KEY = 'sketchbook-patch'
