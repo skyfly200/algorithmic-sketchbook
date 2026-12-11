@@ -1,0 +1,7 @@
+{
+  "title": "WoodSwimmer",
+  "description": "A true 3D grain field sliced one plane at a time (1/500\" per slice). Rings wrap a pith that forks and re-merges, knots swell in and vanish as the plane passes through, and the figure morphs between slices. Drag or scroll to slice by hand, reverse, or step; species presets from Burl Oak to Spalted Maple.",
+  "tags": ["wood", "grain", "3d", "generative", "organic"],
+  "tech": ["webgl", "glsl"],
+  "created": "2026-12-10"
+}
