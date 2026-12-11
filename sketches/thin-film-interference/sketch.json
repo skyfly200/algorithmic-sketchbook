@@ -1,0 +1,7 @@
+{
+  "title": "Thin-Film Interference",
+  "description": "A drop spreads into a swirling iridescent film, coloured physically rather than by a palette: for 16 wavelengths the shader interferes the front- and back-surface reflections of a film of thickness d (Airy reflectance, optical path difference OPD = 2·n·d·cosθ, bright where OPD = (m + ½)λ), weights them by the CIE colour-matching functions and converts to sRGB. Thickness is a domain-warped fbm that advects outward from each drop and slowly drains. Drag to stir the film, click to drop a new drop, and the pointer's height bends the light angle. A live readout shows the thickness, optical path difference and interference order under the cursor, and a Newton's-colours scale bar shows the colour at every thickness for the current angle and index. Thickness, refractive index, turbulence, flow speed, light angle and octaves are live and mappable; presets: Oil on water, Soap film, Petrol slick, Beetle shell.",
+  "tags": ["thin-film", "interference", "iridescence", "physics", "fbm", "interactive"],
+  "tech": ["webgl", "glsl"],
+  "created": "2026-12-10"
+}
