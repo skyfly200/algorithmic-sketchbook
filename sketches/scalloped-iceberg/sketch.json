@@ -1,0 +1,20 @@
+{
+  "title": "Scalloped Iceberg",
+  "description": "An Antarctic blue iceberg carved into scallops: an inverted 3D Voronoi field is displaced into the geometry (sharp crests, bowl-shaped dimples) with exact per-pixel normals. White snow-ice above the waterline, saturated turquoise below with a fresnel glow, soft aerated white patches that never speckle the crown. Smaller bergs ride the water level, snow falls, and you orbit with the mouse. Sliders: scallop size, scallop depth, glow, waterline.",
+  "tags": [
+    "iceberg",
+    "ice",
+    "antarctic",
+    "water",
+    "snow",
+    "voronoi",
+    "generative",
+    "3d"
+  ],
+  "tech": [
+    "three.js",
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-10"
+}
