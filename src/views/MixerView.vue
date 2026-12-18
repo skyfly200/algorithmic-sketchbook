@@ -710,7 +710,7 @@ onBeforeUnmount(() => {
   z-index: 200;
   width: 320px;
   overflow-y: auto;
-  background: rgba(16, 18, 24, 0.92) !important;
+  background: rgba(var(--bw-panel-rgb, 16, 18, 24), calc(0.92 * var(--bw-panel-alpha, 1))) !important;
 }
 .ctrl {
   margin-top: 6px;

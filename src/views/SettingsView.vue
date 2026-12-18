@@ -10,8 +10,17 @@ import { HARMONIES, gradientCss } from '../lib/colorTheory'
 import { FILTER_SLUG_SET } from '../registry/filters'
 import { midiPresetList } from '../../sketches/_lib/midiPresets.js'
 import { exportBackup, readBackupFile, applyBackup } from '../lib/backup'
+import { UI_THEMES, previewTheme } from '../themes/index.js'
 
 const router = useRouter()
+
+// --- appearance --------------------------------------------------------------
+// The theme on screen: a `?theme=` preview link wins until a theme is picked here.
+const activeTheme = computed(() => previewTheme.value || settings.uiTheme)
+function pickTheme(id) {
+  previewTheme.value = null
+  settings.setUiTheme(id)
+}
 const store = useSketchStore()
 const settings = useSettingsStore()
 const palettes = usePaletteStore()
@@ -129,6 +138,57 @@ async function onPickFile(e) {
       <v-btn icon="mdi-arrow-left" variant="text" :to="{ name: 'gallery' }" class="mr-2" />
       <h1 class="text-h5">Settings</h1>
     </div>
+
+    <!-- Appearance -->
+    <v-card class="mb-6" variant="tonal">
+      <v-card-title class="text-subtitle-1">
+        <v-icon icon="mdi-palette" size="small" class="mr-2" />Appearance
+      </v-card-title>
+      <v-card-text>
+        <div class="theme-grid" role="radiogroup" aria-label="UI theme">
+          <button
+            v-for="t in UI_THEMES"
+            :key="t.id"
+            type="button"
+            role="radio"
+            class="theme-tile"
+            :class="{ active: activeTheme === t.id }"
+            :aria-checked="activeTheme === t.id"
+            :title="t.description"
+            :data-theme-tile="t.id"
+            @click="pickTheme(t.id)"
+          >
+            <span class="theme-swatch" aria-hidden="true">
+              <i v-for="(c, i) in t.swatch" :key="i" :style="{ background: c }" />
+            </span>
+            <span class="theme-label">
+              {{ t.label }}
+              <v-icon v-if="activeTheme === t.id" icon="mdi-check-circle" size="16" class="ml-1" />
+            </span>
+            <span class="theme-desc">{{ t.description }}</span>
+          </button>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-3 mb-0">
+          Changes the look of the menus, panels and controls. Your sketches and the projector output do not change.
+          Tip: add <code>?theme=holo</code> or <code>?theme=glass</code> to a link to preview a theme without saving it.
+        </p>
+        <template v-if="activeTheme === 'glass'">
+          <v-switch
+            :model-value="settings.glassBlur"
+            color="primary"
+            density="comfortable"
+            hide-details
+            class="mt-2"
+            label="Frosted blur behind panels"
+            @update:model-value="settings.setGlassBlur($event)"
+          />
+          <p class="text-caption text-medium-emphasis mt-1 mb-0">
+            The blur is redrawn each frame when a panel sits over a moving sketch. Turn it off for solid panels
+            if the frame rate drops during a show.
+          </p>
+        </template>
+      </v-card-text>
+    </v-card>
 
     <!-- Tutorials -->
     <v-card class="mb-6" variant="tonal">
@@ -502,7 +562,7 @@ async function onPickFile(e) {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 13px system-ui, sans-serif;
+  font: 13px var(--bw-font-ui, system-ui, sans-serif);
   color: rgba(255, 255, 255, 0.82);
   cursor: pointer;
 }
@@ -521,4 +581,18 @@ async function onPickFile(e) {
 .pal-grad { flex: 1 1 auto; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.35); }
 .pal-del { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; display: flex; }
 .pal-del:hover { color: #fff; }
+/* appearance: theme picker */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.theme-tile {
+  display: flex; flex-direction: column; gap: 6px; min-height: 44px; padding: 10px; text-align: left;
+  color: inherit; font: inherit; cursor: pointer; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.theme-tile:hover { border-color: rgba(255, 255, 255, 0.3); }
+.theme-tile:focus-visible { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: 2px; }
+.theme-tile.active { border-color: rgb(var(--v-theme-primary)); box-shadow: 0 0 0 1px rgb(var(--v-theme-primary)) inset; }
+.theme-swatch { display: flex; height: 28px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); }
+.theme-swatch i { flex: 1; }
+.theme-label { display: flex; align-items: center; font-weight: 600; font-size: 0.95rem; }
+.theme-desc { font-size: 0.78rem; opacity: 0.74; line-height: 1.35; }
 </style>

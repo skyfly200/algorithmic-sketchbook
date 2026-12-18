@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { DEFAULT_UI_THEME, normalizeUiTheme } from '../themes/index.js'
 
 // App-wide preferences that outlive any single view: whether the guided tours
 // run, which of them have been seen, and the shared pool of effects the random
@@ -57,6 +58,11 @@ export const useSettingsStore = defineStore('settings', {
       // the graph: 'reintegrate' folds it into the new patch, 'keep' leaves it
       // sitting disconnected, 'ditch' clears it with the rest.
       orphanPolicy: s.orphanPolicy ?? 'ditch',
+      // UI theme of the app chrome (src/themes). The stage is never themed.
+      uiTheme: normalizeUiTheme(s.uiTheme ?? DEFAULT_UI_THEME),
+      // Glass theme only: frosted blur behind panels. Off = solid panels, which
+      // saves GPU time when panels sit over a live sketch.
+      glassBlur: s.glassBlur ?? true,
     }
   },
   getters: {
@@ -73,6 +79,7 @@ export const useSettingsStore = defineStore('settings', {
         aiKey: this.aiKey, aiModel: this.aiModel, aiSmart: this.aiSmart,
         mapKey: this.mapKey, mapProvider: this.mapProvider, googleClientId: this.googleClientId,
         orphanPolicy: this.orphanPolicy,
+        uiTheme: this.uiTheme, glassBlur: this.glassBlur,
       }
       if (this.effectOff !== null) data.effectOff = this.effectOff
       else if (this.legacyIn) data.effectPool = this.legacyIn // keep legacy until migrated
@@ -104,6 +111,8 @@ export const useSettingsStore = defineStore('settings', {
     setMapKey(k) { this.mapKey = (k || '').trim(); this.persist() },
     setMapProvider(p) { this.mapProvider = p || 'maptiler'; this.persist() },
     setGoogleClientId(id) { this.googleClientId = (id || '').trim(); this.persist() },
+    setUiTheme(id) { this.uiTheme = normalizeUiTheme(id); this.persist() },
+    setGlassBlur(on) { this.glassBlur = !!on; this.persist() },
     setOrphanPolicy(p) { this.orphanPolicy = ['keep', 'reintegrate', 'ditch'].includes(p) ? p : 'ditch'; this.persist() },
     // Wipe the editors' working state (but not the saved library). The editors
     // read their state at mount, so a reload gives them a clean slate.

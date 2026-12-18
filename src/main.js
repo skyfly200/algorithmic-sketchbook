@@ -6,6 +6,8 @@ import { h } from 'vue'
 import { VSvgIcon } from 'vuetify/components/VIcon'
 import mdiPaths from './lib/mdiIcons.js'
 
+import './themes/themes.css'
+import { VUETIFY_THEMES, applyUiTheme, normalizeUiTheme, themeFromUrl } from './themes/index.js'
 import App from './App.vue'
 import router from './router'
 import { hydrateMediaLibrary } from './stores/media.js'
@@ -14,22 +16,16 @@ import { hydrateMediaLibrary } from './stores/media.js'
 // not the whole Material Design Icons webfont. Names stay the familiar "mdi-foo".
 const mdiSet = { component: (props) => h(VSvgIcon, { ...props, icon: mdiPaths[props.icon] ?? '' }) }
 
+// UI themes (src/themes): one Vuetify theme per UI theme, switched at runtime.
+// The first paint uses the saved theme, or a `?theme=` preview from the URL,
+// so there is no flash of the wrong theme.
+const savedSettings = (() => { try { return JSON.parse(localStorage.getItem('sketchbook-settings')) || {} } catch { return {} } })()
+const initialTheme = normalizeUiTheme(themeFromUrl(window.location.href) || savedSettings.uiTheme)
+applyUiTheme(initialTheme, null, { glassBlur: savedSettings.glassBlur ?? true })
+
 const vuetify = createVuetify({
   icons: { defaultSet: 'mdi', sets: { mdi: mdiSet } },
-  theme: {
-    defaultTheme: 'dark',
-    themes: {
-      dark: {
-        dark: true,
-        colors: {
-          background: '#0d1017',
-          surface: '#161b26',
-          primary: '#7c8cff',
-          secondary: '#4dd0c4',
-        },
-      },
-    },
-  },
+  theme: { defaultTheme: initialTheme, themes: VUETIFY_THEMES },
 })
 
 createApp(App).use(createPinia()).use(router).use(vuetify).mount('#app')

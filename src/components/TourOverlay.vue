@@ -146,37 +146,37 @@ onBeforeUnmount(() => {
   position: fixed; z-index: 1; box-sizing: border-box;
   background: #14161f; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px;
   padding: 14px 16px 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-  color: #e8ecf5; font: 13px/1.5 system-ui, sans-serif;
+  color: var(--bw-text-strong, #e8ecf5); font: 13px/1.5 var(--bw-font-ui, system-ui, sans-serif);
 }
 .tour-x {
   position: absolute; top: 8px; right: 10px; background: transparent; border: 0;
-  color: #8a90a0; font-size: 14px; cursor: pointer; line-height: 1;
+  color: var(--bw-text-muted, #8a90a0); font-size: 14px; cursor: pointer; line-height: 1;
 }
 .tour-x:hover { color: #fff; }
 .tour-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; padding-right: 16px; color: #fff; }
 .tour-body { color: #c2c8d6; margin-bottom: 12px; }
 .tour-disable {
   display: flex; align-items: center; gap: 6px; margin-bottom: 12px;
-  font: 12px system-ui, sans-serif; color: #9aa4c0; cursor: pointer;
+  font: 12px var(--bw-font-ui, system-ui, sans-serif); color: var(--bw-text-muted, #9aa4c0); cursor: pointer;
 }
 .tour-disable input { cursor: pointer; }
 .tour-keys { list-style: none; margin: 0 0 12px; padding: 8px 10px; background: #10121a; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; }
 .tour-keys li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
 .tour-keys kbd {
-  flex: 0 0 auto; min-width: 58px; text-align: center; font: 11px ui-monospace, monospace;
-  background: #232838; border: 1px solid #3a4056; border-radius: 5px; padding: 2px 6px; color: #dfe4f0;
+  flex: 0 0 auto; min-width: 58px; text-align: center; font: 11px var(--bw-font-mono, ui-monospace, monospace);
+  background: rgba(var(--bw-raise-rgb, 35, 40, 56), var(--bw-raise-alpha, 1)); border: 1px solid var(--bw-line-strong, #3a4056); border-radius: 5px; padding: 2px 6px; color: var(--bw-text, #dfe4f0);
 }
 .tour-keys span { color: #b6bccb; font-size: 12px; }
 .tour-foot { display: flex; align-items: center; gap: 6px; }
-.tour-prog { font: 11px ui-monospace, monospace; color: #7a8090; }
+.tour-prog { font: 11px var(--bw-font-mono, ui-monospace, monospace); color: #7a8090; }
 .tour-spacer { flex: 1; }
-.tour-skip { background: transparent; border: 0; color: #8a90a0; font: 12px system-ui; cursor: pointer; padding: 4px 8px; }
-.tour-skip:hover { color: #cdd3e0; }
+.tour-skip { background: transparent; border: 0; color: var(--bw-text-muted, #8a90a0); font: 12px var(--bw-font-ui, system-ui); cursor: pointer; padding: 4px 8px; }
+.tour-skip:hover { color: var(--bw-text, #cdd3e0); }
 .tour-btn {
-  background: #1a1d28; border: 1px solid #3a4056; border-radius: 6px; color: #cdd3e0;
-  font: 12px system-ui; padding: 5px 12px; cursor: pointer;
+  background: rgba(var(--bw-raise-rgb, 26, 29, 40), var(--bw-raise-alpha, 1)); border: 1px solid var(--bw-line-strong, #3a4056); border-radius: 6px; color: var(--bw-text, #cdd3e0);
+  font: 12px var(--bw-font-ui, system-ui); padding: 5px 12px; cursor: pointer;
 }
-.tour-btn:hover { border-color: #7c8cff; }
-.tour-btn--go { background: #7c8cff; border-color: #7c8cff; color: #0a0b0f; font-weight: 600; }
+.tour-btn:hover { border-color: var(--bw-accent, #7c8cff); }
+.tour-btn--go { background: var(--bw-accent, #7c8cff); border-color: var(--bw-accent, #7c8cff); color: #0a0b0f; font-weight: 600; }
 .tour-btn--go:hover { background: #96a2ff; }
 </style>

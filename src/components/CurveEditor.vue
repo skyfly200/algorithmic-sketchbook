@@ -103,7 +103,7 @@ function reset() { const cur = curves(); cur[chan.value] = identity(); emitCurve
 <style scoped>
 .curve-ed { margin-top: 4px; }
 .ch-tabs { display: flex; gap: 3px; margin-bottom: 3px; }
-.ch-tabs button { flex: 1 1 auto; padding: 2px 0; font: 10px ui-monospace, monospace; color: #9aa3b5; background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.ch-tabs button { flex: 1 1 auto; padding: 2px 0; font: 10px var(--bw-font-mono, ui-monospace, monospace); color: #9aa3b5; background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
 .ch-tabs button.on { background: rgba(255,255,255,0.14); }
 .ch-tabs button.rst { flex: 0 0 22px; }
 .cv { width: 100%; height: 130px; display: block; border-radius: 4px; cursor: crosshair; touch-action: none; }
