@@ -84,7 +84,7 @@ const deckLabel = (i) => (props.showDecks && i.deck != null ? `Deck ${props.deck
 </template>
 
 <style scoped>
-.prob { position: fixed; top: 58px; right: 12px; z-index: 3500; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: #14161e; border: 1px solid #2a2f40; border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.55); color: #cdd3e6; overflow: hidden; }
+.prob { position: fixed; top: 58px; right: 12px; z-index: 3500; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: rgba(var(--bw-panel-rgb, 20, 22, 30), var(--bw-panel-alpha, 1)); border: 1px solid var(--bw-line, #2a2f40); border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.55); color: var(--bw-text, #cdd3e6); overflow: hidden; }
 .prob-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); }
 .prob-title { font-weight: 600; font-size: 0.9rem; }
 .prob-spacer { flex: 1; }
@@ -93,8 +93,8 @@ const deckLabel = (i) => (props.showDecks && i.deck != null ? `Deck ${props.deck
 .prob-count--warning { background: rgba(255,210,63,0.16); color: #ffd23f; }
 .prob-body { padding: 10px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .prob-ok { display: flex; gap: 10px; align-items: center; padding: 10px; color: #9be37a; }
-.prob-ok small { display: block; color: #8a90a0; font-size: 0.7rem; }
-.prob-item { padding: 9px 10px; border-radius: 9px; background: #1a1d28; border: 1px solid #2a2f40; border-left-width: 3px; }
+.prob-ok small { display: block; color: var(--bw-text-muted, #8a90a0); font-size: 0.7rem; }
+.prob-item { padding: 9px 10px; border-radius: 9px; background: rgba(var(--bw-raise-rgb, 26, 29, 40), var(--bw-raise-alpha, 1)); border: 1px solid var(--bw-line, #2a2f40); border-left-width: 3px; }
 .prob-item--error { border-left-color: #ff5c5c; }
 .prob-item--warning { border-left-color: #ffd23f; }
 .prob-item--info { border-left-color: #5b8ff0; }
@@ -103,12 +103,12 @@ const deckLabel = (i) => (props.showDecks && i.deck != null ? `Deck ${props.deck
 .prob-item--warning .prob-ico { color: #ffd23f; }
 .prob-item--info .prob-ico { color: #5b8ff0; }
 .prob-name { font-size: 0.8rem; }
-.prob-deck { margin-left: auto; font-size: 0.62rem; color: #8a90a0; border: 1px solid #2a2f40; border-radius: 999px; padding: 0 6px; }
+.prob-deck { margin-left: auto; font-size: 0.62rem; color: var(--bw-text-muted, #8a90a0); border: 1px solid var(--bw-line, #2a2f40); border-radius: 999px; padding: 0 6px; }
 .prob-msg { margin: 5px 0 4px; font-size: 0.74rem; line-height: 1.4; color: #b9bfd2; }
 .prob-fix { margin: 0 0 6px; font-size: 0.72rem; line-height: 1.4; color: #98a0b8; }
-.prob-fix b { color: #cdd3e6; }
+.prob-fix b { color: var(--bw-text, #cdd3e6); }
 .prob-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.prob-hint { font-size: 0.66rem; color: #8a90a0; }
-.prob-notes-toggle { display: flex; align-items: center; gap: 4px; background: none; border: 0; color: #8a90a0; font-size: 0.72rem; cursor: pointer; padding: 2px 0; text-align: left; }
-.prob-notes-toggle:hover { color: #cdd3e6; }
+.prob-hint { font-size: 0.66rem; color: var(--bw-text-muted, #8a90a0); }
+.prob-notes-toggle { display: flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--bw-text-muted, #8a90a0); font-size: 0.72rem; cursor: pointer; padding: 2px 0; text-align: left; }
+.prob-notes-toggle:hover { color: var(--bw-text, #cdd3e6); }
 </style>

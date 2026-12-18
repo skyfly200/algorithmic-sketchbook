@@ -125,16 +125,16 @@ const indexOf = (s) => flat.value.indexOf(s)
 <style scoped>
 .sp-btn {
   display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; width: 100%;
-  font: 11px system-ui, sans-serif; color: #cdd3e0; background: #12141c;
-  border: 1px solid #333; border-radius: 4px; padding: 1px 4px; text-align: left; cursor: pointer;
+  font: 11px var(--bw-font-ui, system-ui, sans-serif); color: var(--bw-text, #cdd3e0); background: rgba(var(--bw-panel-rgb, 18, 20, 28), var(--bw-panel-alpha, 1));
+  border: 1px solid var(--bw-line-strong, #333); border-radius: 4px; padding: 1px 4px; text-align: left; cursor: pointer;
 }
 .sp-btn:hover { border-color: #555; }
 .sp-btn-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-caret { opacity: 0.6; }
 .sp {
   width: 280px; max-height: 420px; display: flex; flex-direction: column;
-  background: #171a24; color: #cdd3e0; border: 1px solid #333; border-radius: 6px;
-  font: 12px system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  background: rgba(var(--bw-panel-rgb, 23, 26, 36), var(--bw-panel-alpha, 1)); color: var(--bw-text, #cdd3e0); border: 1px solid var(--bw-line-strong, #333); border-radius: 6px;
+  font: 12px var(--bw-font-ui, system-ui, sans-serif); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
 .sp-search {
   margin: 6px; padding: 4px 6px; background: #0f1118; color: #e6e9f2;

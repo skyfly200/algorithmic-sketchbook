@@ -68,6 +68,20 @@ All templates import it. In a sketch:
 
 When adding a sketch, prefer declaring its interesting constants as params.
 
+## UI themes
+
+The app chrome has switchable themes (Settings > Appearance, or `?theme=<id>` in a link to preview one
+without saving): Classic (default), Holographic (`holo`) and Glass (`glass`). See `src/themes/index.js`.
+
+- Component styles use tokens with the Classic value as the fallback, for example
+  `color: var(--bw-text, #cdd3e0)`, `background: rgba(var(--bw-panel-rgb, 20, 22, 30), var(--bw-panel-alpha, 1))`,
+  `font: 11px var(--bw-font-ui, system-ui)`. Write new chrome styles the same way. Never write a bare
+  `var(--bw-x)`: `tests/themes.test.js` fails on it, because Classic sets no tokens.
+- Theme-only styles (fonts, glow, glass, scope traces) go in `src/themes/themes.css` under
+  `html[data-ui-theme='<id>']`. No running animations, and nothing on the stage.
+- Fonts are vendored in `src/themes/fonts/` (SIL OFL 1.1), subset to Latin.
+- Add a theme: an entry in `UI_THEMES` and `VUETIFY_THEMES`, then a token block in `themes.css`.
+
 ## Icons
 
 Icons are written `mdi-foo` as before, but resolved to `@mdi/js` SVG paths by `src/lib/mdiIcons.js` (no webfont). After using a new `mdi-*` name run `npm run icons` to regenerate it; an unlisted name renders blank.

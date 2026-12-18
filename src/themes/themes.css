@@ -1,0 +1,565 @@
+/*
+ * UI themes for the app chrome. See src/themes/index.js for how a theme is
+ * put together and how to add one.
+ *
+ * Rules for every theme:
+ * - Never style the stage: sketches, the Patch canvas and Display mode output.
+ * - No running animations. Effects are static layers (gradients, shadows), so a
+ *   theme costs paint time only when a panel changes, not every frame.
+ * - Keep text at WCAG AA contrast or better on its panel.
+ *
+ * Classic sets no tokens: every `var(--bw-*, <value>)` in the components falls
+ * back to the original value, so the default look is unchanged.
+ *
+ * Fonts are vendored (SIL Open Font License 1.1, licences beside them) and
+ * subset to Latin. A browser downloads a font only when a theme that uses it
+ * is on, so Classic loads none of them.
+ */
+
+@font-face {
+  font-family: 'VT323';
+  src: url('./fonts/vt323-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('./fonts/share-tech-mono-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('./fonts/inter-latin-var.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Shared: theme fonts reach Vuetify's typography classes and native controls
+   ========================================================================== */
+html[data-ui-theme='holo'] body,
+html[data-ui-theme='holo'] .v-application,
+html[data-ui-theme='glass'] body,
+html[data-ui-theme='glass'] .v-application {
+  font-family: var(--bw-font-ui);
+}
+html[data-ui-theme='holo'] :is(
+  .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6,
+  .text-subtitle-1, .text-subtitle-2, .text-body-1, .text-body-2,
+  .text-caption, .text-overline, .text-button, .v-btn, .v-card-title,
+  .v-list-item-title, .v-list-item-subtitle, .v-label, .v-field, .v-chip, .v-tab
+),
+html[data-ui-theme='glass'] :is(
+  .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6,
+  .text-subtitle-1, .text-subtitle-2, .text-body-1, .text-body-2,
+  .text-caption, .text-overline, .text-button, .v-btn, .v-card-title,
+  .v-list-item-title, .v-list-item-subtitle, .v-label, .v-field, .v-chip, .v-tab
+) {
+  font-family: var(--bw-font-ui) !important;
+}
+html[data-ui-theme='holo'] :is(button, input, select, textarea),
+html[data-ui-theme='glass'] :is(button, input, select, textarea) {
+  font-family: inherit;
+}
+html[data-ui-theme='holo'] :is(code, kbd, pre, samp),
+html[data-ui-theme='glass'] :is(code, kbd, pre, samp) {
+  font-family: var(--bw-font-mono);
+}
+
+/* ==========================================================================
+   Holographic: phosphor terminal and oscilloscope
+   ========================================================================== */
+html[data-ui-theme='holo'] {
+  --bw-text: #b8ffd6;
+  --bw-text-strong: #e6fff1;
+  --bw-text-muted: #7fd6a6;
+  --bw-text-dim: #63b88b;
+  --bw-accent: #39ff8a;
+  --bw-accent-rgb: 57, 255, 138;
+  --bw-panel-rgb: 2, 14, 9;
+  --bw-panel-alpha: 1;
+  --bw-raise-rgb: 5, 30, 19;
+  --bw-raise-alpha: 1;
+  --bw-line: rgba(57, 255, 138, 0.28);
+  --bw-line-strong: rgba(57, 255, 138, 0.5);
+  --bw-font-ui: 'Share Tech Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  --bw-font-display: 'VT323', 'Share Tech Mono', ui-monospace, monospace;
+  --bw-font-mono: 'Share Tech Mono', ui-monospace, monospace;
+
+  /* a faint glow: legible, not a blur (design guide B6) */
+  --holo-glow: 0 0 6px rgba(57, 255, 138, 0.4);
+  --holo-glow-strong: 0 0 4px rgba(57, 255, 138, 0.7), 0 0 12px rgba(57, 255, 138, 0.3);
+  /* scope graticule: 10 divisions of a 20 px grid */
+  --holo-graticule:
+    linear-gradient(rgba(57, 255, 138, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 138, 0.06) 1px, transparent 1px);
+  --holo-scanlines: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 3px);
+  /* one cycle of a sine trace, tiled along an edge */
+  --holo-trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='10' viewBox='0 0 96 10'%3E%3Cpath d='M0 5 C12 -1.5 12 -1.5 24 5 S36 11.5 48 5 S60 -1.5 72 5 S84 11.5 96 5' fill='none' stroke='%2339ff8a' stroke-width='1.2' stroke-opacity='.75'/%3E%3C/svg%3E");
+  /* the same trace, flat, for a slider track at rest */
+  --holo-trace-flat: linear-gradient(rgba(57, 255, 138, 0.55), rgba(57, 255, 138, 0.55));
+
+  color-scheme: dark;
+  accent-color: #39ff8a;
+}
+html[data-ui-theme='holo'] ::selection { background: rgba(57, 255, 138, 0.35); color: #e6fff1; }
+html[data-ui-theme='holo'] body { background: #010805; }
+html[data-ui-theme='holo'] * { scrollbar-color: rgba(57, 255, 138, 0.4) transparent; }
+html[data-ui-theme='holo'] :focus-visible { outline: 1px dashed #39ff8a; outline-offset: 2px; }
+
+/* the page behind the gallery and settings: a dim graticule, like a scope face */
+html[data-ui-theme='holo'] .v-application {
+  background-color: #010805 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(57, 255, 138, 0.07), transparent 60%),
+    var(--holo-graticule);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
+/* headings and the brand in the terminal display face */
+html[data-ui-theme='holo'] :is(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6, .v-card-title, .brand-name) {
+  font-family: var(--bw-font-display) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  text-shadow: var(--holo-glow);
+}
+html[data-ui-theme='holo'] .v-application .text-h5 { font-size: 1.9rem !important; }
+html[data-ui-theme='holo'] .v-card-title { font-size: 1.35rem !important; }
+html[data-ui-theme='holo'] .brand-name {
+  font-size: 1.6rem;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #39ff8a;
+}
+
+/* app bar: a dark bezel with a live-looking trace along its lower edge */
+html[data-ui-theme='holo'] .v-app-bar.v-toolbar {
+  background: rgba(1, 8, 5, 0.96) !important;
+  background-image: var(--holo-trace) !important;
+  background-repeat: repeat-x !important;
+  background-position: left bottom !important;
+  background-size: 96px 10px !important;
+  border-bottom: 1px solid rgba(57, 255, 138, 0.18);
+}
+
+/* cards, dialogs and menus: a scope screen with graticule and scan lines */
+html[data-ui-theme='holo'] :is(.v-card, .v-sheet, .v-list, .v-expansion-panel) {
+  border-radius: 3px !important;
+}
+html[data-ui-theme='holo'] .v-card {
+  background-color: rgba(2, 14, 9, 0.94);
+  background-image: var(--holo-scanlines), var(--holo-graticule);
+  background-size: auto, 20px 20px, 20px 20px;
+  border: 1px solid rgba(57, 255, 138, 0.3);
+  box-shadow: inset 0 0 24px rgba(57, 255, 138, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+html[data-ui-theme='holo'] .v-card--variant-tonal > .v-card__underlay { opacity: 0.04; }
+/* a short trace under each card title, like a channel label on a scope */
+html[data-ui-theme='holo'] .v-card-title {
+  background-image: var(--holo-trace);
+  background-repeat: no-repeat;
+  background-position: 16px calc(100% - 2px);
+  background-size: 96px 8px;
+  padding-bottom: 12px !important;
+}
+html[data-ui-theme='holo'] .v-overlay__content > :is(.v-list, .v-card, .v-sheet) {
+  background-color: rgba(1, 10, 6, 0.98) !important;
+  border: 1px solid rgba(57, 255, 138, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 18px rgba(57, 255, 138, 0.12) !important;
+}
+html[data-ui-theme='holo'] .v-tooltip > .v-overlay__content {
+  background: #021a0f;
+  color: #b8ffd6;
+  border: 1px solid rgba(57, 255, 138, 0.5);
+  border-radius: 2px;
+  font-family: var(--bw-font-ui);
+}
+
+/* buttons: square, uppercase, a phosphor outline that lights on hover */
+html[data-ui-theme='holo'] .v-btn {
+  border-radius: 2px !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-ui-theme='holo'] .v-btn.v-btn--icon { border-radius: 50% !important; }
+html[data-ui-theme='holo'] .v-btn--variant-tonal {
+  border: 1px solid rgba(57, 255, 138, 0.45);
+}
+html[data-ui-theme='holo'] .v-btn--variant-tonal > .v-btn__underlay { opacity: 0.08; }
+html[data-ui-theme='holo'] .v-btn:is(:hover, :focus-visible):not(.v-btn--disabled) {
+  text-shadow: var(--holo-glow-strong);
+  box-shadow: 0 0 10px rgba(57, 255, 138, 0.25);
+}
+html[data-ui-theme='holo'] .v-btn--active:not(.v-btn--icon) {
+  background: #39ff8a !important;
+  color: #001a0c !important;
+  text-shadow: none;
+}
+html[data-ui-theme='holo'] .v-btn--variant-flat,
+html[data-ui-theme='holo'] .v-btn--variant-elevated {
+  box-shadow: 0 0 10px rgba(57, 255, 138, 0.3);
+}
+
+/* chips and fields */
+html[data-ui-theme='holo'] .v-chip { border-radius: 2px !important; letter-spacing: 0.04em; }
+html[data-ui-theme='holo'] .v-field { border-radius: 2px !important; }
+html[data-ui-theme='holo'] .v-field--variant-outlined .v-field__outline { color: rgba(57, 255, 138, 0.5); }
+html[data-ui-theme='holo'] .v-field--focused .v-field__outline { color: #39ff8a; filter: drop-shadow(0 0 3px rgba(57, 255, 138, 0.6)); }
+
+/* Vuetify slider as a scope trace: a thin beam, a lit section, a bright dot */
+html[data-ui-theme='holo'] .v-slider-track__background {
+  height: 1px !important;
+  background: rgba(57, 255, 138, 0.45) !important;
+  opacity: 1 !important;
+}
+html[data-ui-theme='holo'] .v-slider-track__fill {
+  height: 2px !important;
+  background: #39ff8a !important;
+  box-shadow: var(--holo-glow-strong);
+}
+html[data-ui-theme='holo'] .v-slider-track {
+  background-image: repeating-linear-gradient(90deg, rgba(57, 255, 138, 0.35) 0 1px, transparent 1px 10%);
+  background-size: 100% 7px;
+  background-position: 0 50%;
+  background-repeat: no-repeat;
+}
+html[data-ui-theme='holo'] .v-slider-thumb__surface {
+  width: 12px !important;
+  height: 12px !important;
+  background: #c8ffe0 !important;
+  box-shadow: 0 0 6px #39ff8a, 0 0 14px rgba(57, 255, 138, 0.5) !important;
+}
+html[data-ui-theme='holo'] .v-slider-thumb__surface::before { display: none; }
+
+/* switches: a square lamp */
+html[data-ui-theme='holo'] .v-switch__track {
+  border-radius: 2px !important;
+  border: 1px solid rgba(57, 255, 138, 0.5);
+  background: rgba(57, 255, 138, 0.08) !important;
+  opacity: 1 !important;
+}
+html[data-ui-theme='holo'] .v-switch__thumb {
+  border-radius: 1px !important;
+  background: #2b5c42 !important;
+  box-shadow: none !important;
+}
+html[data-ui-theme='holo'] .v-selection-control--dirty .v-switch__thumb {
+  background: #39ff8a !important;
+  box-shadow: 0 0 8px rgba(57, 255, 138, 0.7) !important;
+}
+
+/* progress */
+html[data-ui-theme='holo'] .v-progress-linear__determinate,
+html[data-ui-theme='holo'] .v-progress-linear__indeterminate .long,
+html[data-ui-theme='holo'] .v-progress-linear__indeterminate .short {
+  box-shadow: var(--holo-glow-strong);
+}
+
+/*
+ * Native range inputs (the Patch node sliders, faders, Autopilot controls):
+ * a scope screen with a centre beam, division ticks and a lit dot.
+ */
+html[data-ui-theme='holo'] input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+html[data-ui-theme='holo'] input[type='range']::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 1px solid rgba(57, 255, 138, 0.35);
+  border-radius: 1px;
+  background:
+    linear-gradient(rgba(57, 255, 138, 0.7), rgba(57, 255, 138, 0.7)) 0 50% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(57, 255, 138, 0.22) 0 1px, transparent 1px 10%) 0 0 / 100% 100%,
+    #020e09;
+}
+html[data-ui-theme='holo'] input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: #d6ffe8;
+  box-shadow: 0 0 5px #39ff8a, 0 0 10px rgba(57, 255, 138, 0.6);
+}
+html[data-ui-theme='holo'] input[type='range']::-moz-range-track {
+  height: 12px;
+  border: 1px solid rgba(57, 255, 138, 0.35);
+  border-radius: 1px;
+  background:
+    linear-gradient(rgba(57, 255, 138, 0.7), rgba(57, 255, 138, 0.7)) 0 50% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(57, 255, 138, 0.22) 0 1px, transparent 1px 10%) 0 0 / 100% 100%,
+    #020e09;
+}
+html[data-ui-theme='holo'] input[type='range']::-moz-range-progress {
+  height: 2px;
+  background: #39ff8a;
+  box-shadow: 0 0 4px #39ff8a;
+}
+html[data-ui-theme='holo'] input[type='range']::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: #d6ffe8;
+  box-shadow: 0 0 5px #39ff8a, 0 0 10px rgba(57, 255, 138, 0.6);
+}
+html[data-ui-theme='holo'] :is(select, input[type='number'], input[type='text']) {
+  border-radius: 2px;
+}
+
+/* gallery cards: the preview sits behind a scope screen (graticule, scan lines, vignette) */
+html[data-ui-theme='holo'] .card-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 10, 4, 0.55) 100%),
+    var(--holo-scanlines),
+    var(--holo-graticule);
+  background-size: auto, auto, 16px 16px, 16px 16px;
+  box-shadow: inset 0 0 0 1px rgba(57, 255, 138, 0.25);
+}
+
+/* the app's own floating panels (Patch, Mixer, Autopilot): phosphor bezels */
+html[data-ui-theme='holo'] :is(.deckbar, .show-panel, .auto-panel, .prob, .up, .wiz, .st, .sp, .cf-pop, .cue-menu, .zoom-ctrls, .change-card) {
+  border-color: rgba(57, 255, 138, 0.4) !important;
+  border-radius: 3px !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 16px rgba(57, 255, 138, 0.1) !important;
+  background-image: var(--holo-scanlines);
+}
+html[data-ui-theme='holo'] .node {
+  border-color: rgba(57, 255, 138, 0.35) !important;
+  border-radius: 3px !important;
+}
+html[data-ui-theme='holo'] .patch .toolbar {
+  background: linear-gradient(to bottom, rgba(1, 8, 5, 0.96), rgba(1, 8, 5, 0.8));
+  border-bottom: 1px solid rgba(57, 255, 138, 0.25);
+}
+
+/* ==========================================================================
+   Glass: frosted 3D glass, modern type
+   ========================================================================== */
+html[data-ui-theme='glass'] {
+  --bw-text: #eef2fb;
+  --bw-text-strong: #ffffff;
+  --bw-text-muted: rgba(238, 242, 251, 0.74);
+  --bw-text-dim: rgba(238, 242, 251, 0.6);
+  --bw-accent: #8ab4ff;
+  --bw-accent-rgb: 138, 180, 255;
+  --bw-panel-rgb: 24, 31, 50;
+  --bw-panel-alpha: 0.66;
+  --bw-raise-rgb: 255, 255, 255;
+  --bw-raise-alpha: 0.08;
+  --bw-line: rgba(255, 255, 255, 0.14);
+  --bw-line-strong: rgba(255, 255, 255, 0.24);
+  --bw-font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bw-font-display: 'Inter', system-ui, sans-serif;
+  --bw-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+
+  --glass-blur: blur(22px) saturate(170%);
+  --glass-fill: rgba(255, 255, 255, 0.07);
+  --glass-fill-strong: rgba(30, 38, 60, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  /* light from above: a bright top rim, a soft bottom rim, a sheen, a drop shadow */
+  --glass-depth:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.35);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 42%);
+
+  color-scheme: dark;
+  accent-color: #8ab4ff;
+}
+/* No blur: solid panels, for a slow GPU or the user's "reduce transparency" setting */
+html[data-ui-theme='glass'][data-glass-blur='off'] {
+  --glass-blur: none;
+  --bw-panel-alpha: 0.95;
+  --glass-fill: rgba(40, 50, 76, 0.9);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui-theme='glass'] {
+    --glass-blur: none;
+    --bw-panel-alpha: 0.95;
+    --glass-fill: rgba(40, 50, 76, 0.9);
+  }
+}
+html[data-ui-theme='glass'] ::selection { background: rgba(138, 180, 255, 0.4); }
+html[data-ui-theme='glass'] * { scrollbar-color: rgba(255, 255, 255, 0.3) transparent; }
+html[data-ui-theme='glass'] :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+
+/* glass needs colour behind it: a fixed, static wash of light */
+html[data-ui-theme='glass'] body {
+  background:
+    radial-gradient(60vw 50vh at 12% 8%, rgba(124, 92, 255, 0.32), transparent 70%),
+    radial-gradient(55vw 55vh at 92% 22%, rgba(56, 189, 248, 0.22), transparent 70%),
+    radial-gradient(70vw 50vh at 60% 100%, rgba(45, 212, 191, 0.18), transparent 70%),
+    #0a0f1c;
+  background-attachment: fixed;
+}
+html[data-ui-theme='glass'] .v-application { background: transparent !important; }
+html[data-ui-theme='glass'] .v-application { letter-spacing: -0.005em; }
+html[data-ui-theme='glass'] :is(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6) {
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+}
+html[data-ui-theme='glass'] .v-card-title { font-weight: 600 !important; letter-spacing: -0.01em !important; }
+html[data-ui-theme='glass'] .brand-name { font-weight: 650; letter-spacing: -0.01em; }
+
+/* app bar: a floating glass strip */
+html[data-ui-theme='glass'] .v-app-bar.v-toolbar {
+  background: rgba(18, 24, 40, 0.5) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* cards: lit glass slabs. No blur on cards: the gallery has many, and the
+   wash behind them is static, so a tint looks the same at no GPU cost. */
+html[data-ui-theme='glass'] .v-card {
+  border-radius: 20px !important;
+  background-color: var(--glass-fill) !important;
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-depth) !important;
+}
+html[data-ui-theme='glass'] .v-card--variant-tonal > .v-card__underlay { opacity: 0.03; }
+html[data-ui-theme='glass'] .v-card--variant-outlined { border-color: var(--glass-edge) !important; }
+
+/* floating surfaces sit over live content, so these get the real blur */
+html[data-ui-theme='glass'] :is(.v-menu, .v-dialog, .v-bottom-sheet) > .v-overlay__content > :is(.v-list, .v-card, .v-sheet),
+html[data-ui-theme='glass'] .controls-panel,
+html[data-ui-theme='glass'] :is(.deckbar, .show-panel, .auto-panel, .prob, .up, .wiz, .st, .sp, .cf-pop, .cue-menu, .zoom-ctrls, .change-card) {
+  background-color: rgba(24, 31, 50, var(--bw-panel-alpha)) !important;
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--glass-depth) !important;
+}
+html[data-ui-theme='glass'] .v-list { background: transparent; }
+html[data-ui-theme='glass'] .v-list-item { border-radius: 10px; }
+html[data-ui-theme='glass'] .v-tooltip > .v-overlay__content {
+  background: rgba(30, 38, 60, 0.85);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+}
+
+/* buttons: glass pills */
+html[data-ui-theme='glass'] .v-btn:not(.v-btn--icon) { border-radius: 999px !important; text-transform: none; letter-spacing: 0; font-weight: 550; }
+html[data-ui-theme='glass'] .v-btn--variant-tonal {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+html[data-ui-theme='glass'] .v-btn--variant-tonal > .v-btn__underlay { opacity: 0.06; }
+html[data-ui-theme='glass'] :is(.v-btn--variant-flat, .v-btn--variant-elevated) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+html[data-ui-theme='glass'] .v-btn--active:not(.v-btn--icon) {
+  background: rgba(138, 180, 255, 0.24) !important;
+  border-color: rgba(138, 180, 255, 0.55);
+}
+
+/* chips and fields */
+html[data-ui-theme='glass'] .v-chip { border-radius: 999px !important; }
+html[data-ui-theme='glass'] .v-field { border-radius: 12px !important; }
+html[data-ui-theme='glass'] .v-field--variant-filled .v-field__overlay,
+html[data-ui-theme='glass'] .v-field--variant-solo .v-field__overlay { background: rgba(255, 255, 255, 0.06); }
+
+/* sliders: a soft groove and a lit glass bead */
+html[data-ui-theme='glass'] .v-slider-track__background {
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+html[data-ui-theme='glass'] .v-slider-track__fill { height: 6px !important; border-radius: 999px !important; }
+html[data-ui-theme='glass'] .v-slider-thumb__surface {
+  width: 22px !important;
+  height: 22px !important;
+  background: linear-gradient(180deg, #ffffff, #dfe6f5) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 -1px 1px rgba(0, 0, 0, 0.12) !important;
+}
+html[data-ui-theme='glass'] .v-slider-thumb__surface::before { display: none; }
+
+/* switches: a rounded lit groove */
+html[data-ui-theme='glass'] .v-switch__track { border-radius: 999px !important; opacity: 1 !important; background: rgba(255, 255, 255, 0.18) !important; }
+html[data-ui-theme='glass'] .v-selection-control--dirty .v-switch__track { background: #8ab4ff !important; }
+html[data-ui-theme='glass'] .v-switch__thumb { background: #ffffff !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important; color: #ffffff !important; }
+
+/* native range inputs */
+html[data-ui-theme='glass'] input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+html[data-ui-theme='glass'] input[type='range']::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+html[data-ui-theme='glass'] input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff, #dfe6f5);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+html[data-ui-theme='glass'] input[type='range']::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+html[data-ui-theme='glass'] input[type='range']::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #8ab4ff;
+}
+html[data-ui-theme='glass'] input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff, #dfe6f5);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+html[data-ui-theme='glass'] :is(select, input[type='number'], input[type='text']) { border-radius: 8px; }
+
+/* gallery cards: round the preview into the slab */
+html[data-ui-theme='glass'] .card-preview { border-radius: 19px 19px 0 0; }
+
+/* Patch: nodes and the toolbar as glass over the graph */
+html[data-ui-theme='glass'] .node {
+  border-radius: 14px !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-image: var(--glass-sheen);
+  box-shadow: var(--glass-depth);
+}
+html[data-ui-theme='glass'] .patch .toolbar {
+  background: rgba(18, 24, 40, 0.55);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}

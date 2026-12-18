@@ -317,7 +317,7 @@ onBeforeUnmount(() => {
   border: 0;
   cursor: pointer;
   color: #fff;
-  background: rgba(10, 12, 18, 0.55);
+  background: rgba(var(--bw-panel-rgb, 10, 12, 18), calc(0.55 * var(--bw-panel-alpha, 1)));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   opacity: 0.65;
   transition: opacity 0.2s, transform 0.1s, color 0.2s;
@@ -338,7 +338,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 700 11px system-ui, sans-serif;
+  font: 700 11px var(--bw-font-ui, system-ui, sans-serif);
   color: #0b0d10;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
 .perf-red { background: #f87171; }
 /* little speed meter inside the perf bubble */
 .perf-bars { display: inline-flex; align-items: flex-end; gap: 1px; height: 11px; margin-right: 3px; }
-.perf-bars i { width: 2.5px; background: rgba(11, 13, 16, 0.35); border-radius: 1px; }
+.perf-bars i { width: 2.5px; background: rgba(var(--bw-panel-rgb, 11, 13, 16), calc(0.35 * var(--bw-panel-alpha, 1))); border-radius: 1px; }
 .perf-bars i:nth-child(1) { height: 5px; }
 .perf-bars i:nth-child(2) { height: 8px; }
 .perf-bars i:nth-child(3) { height: 11px; }
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
 .trait-badge {
   display: inline-flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; border-radius: 999px; font-size: 13px;
-  background: rgba(10, 12, 18, 0.72); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  background: rgba(var(--bw-panel-rgb, 10, 12, 18), calc(0.72 * var(--bw-panel-alpha, 1))); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 .description {
   display: -webkit-box;

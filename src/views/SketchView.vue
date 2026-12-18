@@ -779,7 +779,7 @@ onUnmounted(() => {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  font: 12px system-ui, sans-serif;
+  font: 12px var(--bw-font-ui, system-ui, sans-serif);
   color: #ffd9a0;
   background: rgba(20, 16, 10, 0.82);
   border: 1px solid rgba(255, 200, 130, 0.4);
