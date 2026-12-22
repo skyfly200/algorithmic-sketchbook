@@ -122,12 +122,12 @@ function commit() {
 .rng.bip { position: relative; z-index: 1; background: transparent; }
 .val {
   flex: 0 0 auto; min-width: 34px; padding: 1px 4px; border: 1px solid transparent; border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06); color: #e6ebf5; font: 11px ui-monospace, monospace;
+  background: rgba(255, 255, 255, 0.06); color: var(--bw-text, #e6ebf5); font: 11px var(--bw-font-mono, ui-monospace, monospace);
   cursor: text; text-align: right;
 }
 .val:hover { border-color: rgba(255, 255, 255, 0.2); }
 .num {
   flex: 0 0 auto; width: 62px; padding: 1px 4px; border: 1px solid #5a7cff; border-radius: 4px;
-  background: #12141c; color: #e6ebf5; font: 11px ui-monospace, monospace; text-align: right;
+  background: rgba(var(--bw-panel-rgb, 18, 20, 28), var(--bw-panel-alpha, 1)); color: var(--bw-text, #e6ebf5); font: 11px var(--bw-font-mono, ui-monospace, monospace); text-align: right;
 }
 </style>

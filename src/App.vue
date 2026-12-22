@@ -1,6 +1,8 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useTheme } from 'vuetify'
+import { applyUiTheme, themeFromUrl, previewTheme } from './themes/index.js'
 import BrandLogo from './components/BrandLogo.vue'
 import TourOverlay from './components/TourOverlay.vue'
 import { useSettingsStore } from './stores/settings'
@@ -11,6 +13,17 @@ const router = useRouter()
 const settings = useSettingsStore()
 const sketches = useSketchStore()
 const tourActive = ref(false)
+
+// UI theme. main.js paints the first frame; from here a change in Settings
+// applies at once. A `?theme=` link previews a theme without saving it, until
+// the user picks one in Settings.
+const vuetifyTheme = useTheme()
+previewTheme.value = themeFromUrl(window.location.href)
+watch(
+  () => [previewTheme.value || settings.uiTheme, settings.glassBlur],
+  ([id, blur]) => applyUiTheme(id, vuetifyTheme, { glassBlur: blur }),
+  { immediate: true },
+)
 
 // The first-open walkthrough: points at the main tools and where they live.
 const tourSteps = [

@@ -99,7 +99,7 @@ const store = useSketchStore()
 
 <style scoped>
 .trait-label {
-  font: 600 11px system-ui, sans-serif;
+  font: 600 11px var(--bw-font-ui, system-ui, sans-serif);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.5);

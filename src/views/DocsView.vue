@@ -80,7 +80,7 @@ watch(() => route.params.page, () => window.scrollTo({ top: 0 }))
   gap: 2px;
 }
 .docs-nav-title {
-  font: 600 11px system-ui, sans-serif;
+  font: 600 11px var(--bw-font-ui, system-ui, sans-serif);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: rgba(255, 255, 255, 0.4);
@@ -98,9 +98,9 @@ watch(() => route.params.page, () => window.scrollTo({ top: 0 }))
 }
 .docs-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .docs-nav-link.active {
-  background: rgba(124, 140, 255, 0.16);
+  background: rgba(var(--bw-accent-rgb, 124, 140, 255), 0.16);
   color: #fff;
-  box-shadow: inset 2px 0 0 #7c8cff;
+  box-shadow: inset 2px 0 0 var(--bw-accent, #7c8cff);
 }
 .docs-main { min-width: 0; }
 .docs-pager {
@@ -121,7 +121,7 @@ watch(() => route.params.page, () => window.scrollTo({ top: 0 }))
   text-decoration: none;
   max-width: 48%;
 }
-.pager-link:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(124, 140, 255, 0.5); }
+.pager-link:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(var(--bw-accent-rgb, 124, 140, 255), 0.5); }
 .pager-link.next { margin-left: auto; text-align: right; }
 .pager-link small { color: rgba(255, 255, 255, 0.45); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
@@ -156,8 +156,8 @@ watch(() => route.params.page, () => window.scrollTo({ top: 0 }))
 .md hr { border: none; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 28px 0; }
 .md blockquote {
   margin: 0 0 14px; padding: 8px 16px;
-  border-left: 3px solid rgba(124, 140, 255, 0.6);
-  background: rgba(124, 140, 255, 0.06); border-radius: 0 8px 8px 0;
+  border-left: 3px solid rgba(var(--bw-accent-rgb, 124, 140, 255), 0.6);
+  background: rgba(var(--bw-accent-rgb, 124, 140, 255), 0.06); border-radius: 0 8px 8px 0;
   opacity: 0.9;
 }
 .md code {

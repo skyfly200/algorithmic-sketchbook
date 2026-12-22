@@ -60,19 +60,19 @@ const emit = defineEmits([
 
 <style scoped>
 .wiz-backdrop { position: fixed; inset: 0; z-index: 4000; background: rgba(5,6,10,0.6); display: flex; align-items: center; justify-content: center; }
-.wiz { width: min(560px, 92vw); background: #14161e; border: 1px solid #2a2f40; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); overflow: hidden; }
-.wiz-head { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); color: #cdd3e6; }
+.wiz { width: min(560px, 92vw); background: rgba(var(--bw-panel-rgb, 20, 22, 30), var(--bw-panel-alpha, 1)); border: 1px solid var(--bw-line, #2a2f40); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); overflow: hidden; }
+.wiz-head { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); color: var(--bw-text, #cdd3e6); }
 .wiz-title { font-weight: 600; font-size: 0.9rem; }
 .wiz-spacer { flex: 1; }
 .wiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px; }
 .wiz-card {
   display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
-  padding: 14px 8px; border-radius: 10px; cursor: pointer; color: #cdd3e6;
-  background: #1a1d28; border: 1px solid #2a2f40;
+  padding: 14px 8px; border-radius: 10px; cursor: pointer; color: var(--bw-text, #cdd3e6);
+  background: rgba(var(--bw-raise-rgb, 26, 29, 40), var(--bw-raise-alpha, 1)); border: 1px solid var(--bw-line, #2a2f40);
 }
-.wiz-card:hover { border-color: #7c8cff; background: rgba(124,140,255,0.1); }
+.wiz-card:hover { border-color: var(--bw-accent, #7c8cff); background: rgba(var(--bw-accent-rgb, 124, 140, 255), 0.1); }
 .wiz-card span { font-size: 0.78rem; font-weight: 600; margin-top: 4px; }
-.wiz-card small { font-size: 0.64rem; color: #8a90a0; }
+.wiz-card small { font-size: 0.64rem; color: var(--bw-text-muted, #8a90a0); }
 .wiz-card--dim { opacity: 0.7; }
-.wiz-note { font-size: 0.66rem; color: #737b93; padding: 0 12px 12px; }
+.wiz-note { font-size: 0.66rem; color: var(--bw-text-dim, #737b93); padding: 0 12px 12px; }
 </style>

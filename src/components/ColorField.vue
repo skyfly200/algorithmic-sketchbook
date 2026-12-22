@@ -131,7 +131,7 @@ const valGrad = computed(() => {
   flex: 0 0 auto; width: 24px; height: 24px; border-radius: 5px; padding: 0; cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
-.cf-cur.on { outline: 2px solid #7c8cff; }
+.cf-cur.on { outline: 2px solid var(--bw-accent, #7c8cff); }
 .cf-row { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .cf-sw {
   width: 15px; height: 15px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.4);
@@ -140,11 +140,11 @@ const valGrad = computed(() => {
 .cf-sw:hover { outline: 1px solid #fff; }
 .cf-add {
   display: inline-flex; align-items: center; justify-content: center;
-  background: #12141c; color: #9aa4c0; font-size: 11px; line-height: 1; border-color: #444;
+  background: rgba(var(--bw-panel-rgb, 18, 20, 28), var(--bw-panel-alpha, 1)); color: var(--bw-text-muted, #9aa4c0); font-size: 11px; line-height: 1; border-color: var(--bw-line-strong, #444);
 }
 .cf-pop {
   position: absolute; top: 28px; left: 0; z-index: 60; width: 200px;
-  background: #14161e; border: 1px solid #333; border-radius: 8px; padding: 8px;
+  background: rgba(var(--bw-panel-rgb, 20, 22, 30), var(--bw-panel-alpha, 1)); border: 1px solid var(--bw-line-strong, #333); border-radius: 8px; padding: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 6px;
 }
 .cf-pop-head { display: flex; align-items: center; gap: 6px; }
@@ -153,32 +153,32 @@ const valGrad = computed(() => {
   border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
 }
 .cf-native input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.cf-hex { flex: 1 1 auto; font: 11px ui-monospace, monospace; color: #cdd3e0; }
-.cf-close { background: none; border: none; color: #9aa4c0; cursor: pointer; font-size: 12px; }
+.cf-hex { flex: 1 1 auto; font: 11px var(--bw-font-mono, ui-monospace, monospace); color: var(--bw-text, #cdd3e0); }
+.cf-close { background: none; border: none; color: var(--bw-text-muted, #9aa4c0); cursor: pointer; font-size: 12px; }
 .cf-rng {
   -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 5px;
   background-size: 100% 100%; background-repeat: no-repeat; border: 1px solid rgba(0, 0, 0, 0.4); cursor: pointer;
 }
 .cf-rng::-webkit-slider-thumb {
   -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
-  background: #fff; border: 1px solid #333; box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+  background: #fff; border: 1px solid var(--bw-line-strong, #333); box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
 }
-.cf-rng::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 1px solid #333; }
+.cf-rng::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 1px solid var(--bw-line-strong, #333); }
 .cf-pop-sw { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 2px; }
 .cf-cell { position: relative; display: inline-flex; }
-.cf-cell.sel .cf-sw { outline: 2px solid #7c8cff; }
+.cf-cell.sel .cf-sw { outline: 2px solid var(--bw-accent, #7c8cff); }
 .cf-cell .cf-sw { width: 18px; height: 18px; }
 .cf-del {
   position: absolute; top: -5px; right: -5px; width: 13px; height: 13px; border-radius: 50%;
-  background: #1a1d28; color: #ff8a8a; border: 1px solid #444; font-size: 9px; line-height: 1;
+  background: rgba(var(--bw-raise-rgb, 26, 29, 40), var(--bw-raise-alpha, 1)); color: #ff8a8a; border: 1px solid var(--bw-line-strong, #444); font-size: 9px; line-height: 1;
   padding: 0; cursor: pointer; display: none;
 }
 .cf-cell:hover .cf-del { display: block; }
 .cf-pop-actions { display: flex; gap: 4px; }
 .cf-btn {
   flex: 1 1 0; font-size: 10px; padding: 4px 4px; border-radius: 4px; cursor: pointer;
-  background: #1a1d28; color: #cdd3e0; border: 1px solid #333;
+  background: rgba(var(--bw-raise-rgb, 26, 29, 40), var(--bw-raise-alpha, 1)); color: var(--bw-text, #cdd3e0); border: 1px solid var(--bw-line-strong, #333);
 }
 .cf-btn:disabled { opacity: 0.45; cursor: default; }
-.cf-pop-note { font-size: 9px; color: #737b93; }
+.cf-pop-note { font-size: 9px; color: var(--bw-text-dim, #737b93); }
 </style>
