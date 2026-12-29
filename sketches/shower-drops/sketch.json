@@ -1,11 +1,11 @@
 {
   "title": "Shower Drops",
-  "description": "Drops landing on the thin film of water on a shower floor. Each one pushes out a ring, and where rings meet the water piles up in a seam. Because the drops land at different times the seams form a living Voronoi: new cells open inside old ones, shove their neighbours back, then get squeezed out. Drop rate, ring speed, seam strength and hue are live. Click to land a drop; each beat lands a big one.",
+  "description": "Drops landing on the thin film of water on a shower floor. A real fluid simulation: each drop punches the film outward, and where the pushed water runs into its neighbours it piles up in a seam, so the pattern is a living Voronoi that nobody drew. Fat drops throw up a crown whose beads land around them, rings cross and fade, and the lamp glints off every slope. Drop rate, ring speed, seam strength and hue are live. Click to land a big drop; each beat lands one too.",
   "tags": [
     "water",
     "voronoi",
     "ripple",
-    "generative",
+    "simulation",
     "shader",
     "audio-reactive",
     "interactive"
