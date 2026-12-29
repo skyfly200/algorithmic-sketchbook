@@ -1,0 +1,18 @@
+{
+  "title": "Bubble Ripples",
+  "description": "Ripples crossing water that has bubbles floating on it. A real wave simulation: the surface is pinned at each bubble, so a wavefront breaks on it, scatters a ring of its own and bends round into the shadow behind. Bubble count and size, ripple rate and speed, and hue are live. Click to send out a ripple; each beat sends one too.",
+  "tags": [
+    "water",
+    "bubbles",
+    "waves",
+    "simulation",
+    "shader",
+    "audio-reactive",
+    "interactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-29"
+}

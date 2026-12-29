@@ -1,0 +1,18 @@
+{
+  "title": "Shower Drops",
+  "description": "Drops landing on the thin film of water on a shower floor. A real fluid simulation: each drop punches the film outward, and where the pushed water runs into its neighbours it piles up in a seam, so the pattern is a living Voronoi that nobody drew. Fat drops throw up a crown whose beads land around them, rings cross and fade, and the lamp glints off every slope. Drop rate, ring speed, seam strength and hue are live. Click to land a big drop; each beat lands one too.",
+  "tags": [
+    "water",
+    "voronoi",
+    "ripple",
+    "simulation",
+    "shader",
+    "audio-reactive",
+    "interactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-29"
+}
