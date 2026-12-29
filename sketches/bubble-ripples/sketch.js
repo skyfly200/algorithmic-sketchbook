@@ -105,7 +105,8 @@ void main() {
     float d = length(r) / b.z;
     if (d > 1.6) continue;
     // the water climbs a little up the side of the bubble
-    col += hsl(u_hue - 0.04, 0.6, 0.6) * exp(-pow((d - 1.0) * b.z / 0.004, 2.0)) * 0.3 * step(1.0, d);
+    float climb = (d - 1.0) * b.z / 0.004;
+    col += hsl(u_hue - 0.04, 0.6, 0.6) * exp(-climb * climb) * 0.3 * step(1.0, d);
     float cover = 1.0 - smoothstep(1.0 - px / b.z, 1.0, d);
     if (cover <= 0.0) continue;
     // A clear dome: the water behind it magnified, a bright thin rim with a faint
@@ -129,8 +130,7 @@ void main() {
 }`
 
 const canvas = document.getElementById('canvas')
-// This sketch draws its own picture, so the pipe gets an empty source.
-const pipe = createGLPipe({ rt, canvas, src: { ready: true, version: 0, update() {}, draw() {} } })
+const pipe = createGLPipe({ rt, src: null, canvas })
 const wavePass = pipe.program(WAVE)
 const lightPass = pipe.program(LIGHT)
 
@@ -234,7 +234,6 @@ function frame(now) {
   wait -= dt * params.rate
   if (wait <= 0) { ripple(); wait = 0.3 - 0.7 * Math.log(1 - rt.random(0, 0.99)) }
 
-  pipe.begin({ time: now * 0.001 })
   debt = Math.min(debt + dt, 12 * STEP)
   for (; debt >= STEP; debt -= STEP) stepWaves()
   pipe.run(lightPass, { u_state: now2 }, null, (u) => {

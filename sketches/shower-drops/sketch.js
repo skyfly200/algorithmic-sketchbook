@@ -77,7 +77,7 @@ void main() {
   // It is strongest while the rings behind it are fresh, and a dying cell closes softly.
   float met = wet * (1.0 - smoothstep(1.2, 4.0, q2)) * smoothstep(0.0, 0.1, min(w1, w2))
             * (0.55 + 0.6 * min(max(a1, a2), 1.0));
-  float ridge = met * exp(-pow(s / 0.0065, 2.0));
+  float ridge = met * exp(-s * s / 4.2e-5);
   float bank = met * exp(-s / 0.03);
   h += u_seam * (0.75 * ridge + 0.22 * bank);
 
@@ -123,8 +123,7 @@ void main() {
 }`
 
 const canvas = document.getElementById('canvas')
-// This sketch draws its own picture, so the pipe gets an empty source.
-const pipe = createGLPipe({ rt, canvas, src: { ready: true, version: 0, update() {}, draw() {} } })
+const pipe = createGLPipe({ rt, src: null, canvas })
 const heightPass = pipe.program(HEIGHT)
 const lightPass = pipe.program(LIGHT)
 const film = pipe.target({ float: true })
@@ -178,7 +177,6 @@ function frame(now) {
     amps[i] = d.size * Math.exp((-d.age * 0.85) / d.pace) * fade
   })
 
-  pipe.begin({ time: now * 0.001 })
   const { gl } = pipe
   pipe.run(heightPass, {}, film, (u) => {
     u.i('u_count', drops.length)
