@@ -1,0 +1,18 @@
+{
+  "title": "Shower Drops",
+  "description": "Drops landing on the thin film of water on a shower floor. Each one pushes out a ring, and where rings meet the water piles up in a seam. Because the drops land at different times the seams form a living Voronoi: new cells open inside old ones, shove their neighbours back, then get squeezed out. Drop rate, ring speed, seam strength and hue are live. Click to land a drop; each beat lands a big one.",
+  "tags": [
+    "water",
+    "voronoi",
+    "ripple",
+    "generative",
+    "shader",
+    "audio-reactive",
+    "interactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-29"
+}
