@@ -1,9 +1,9 @@
 /**
  * Shower Drops — drops landing on the thin film of water on a shower floor. This is
- * a small fluid simulation, not drawn lines: every drop punches the film outward, the
- * water it pushes piles up where it runs into the water from its neighbours, and those
- * piles are the seams. They are a living Voronoi pattern that nobody drew: each new
- * drop opens a cell, shoves the seams around it, and is overrun by the next.
+ * a small fluid simulation, not drawn lines: every drop presses a soft dent in the
+ * film, and the dent springs back as a few low rings. The rings pass through each other,
+ * add up and cancel where they cross, and fade, so the pattern is all interference. Where
+ * fresh rings meet, a loose Voronoi pattern shows for a moment and melts away.
  *
  * The film is the shallow-water equations with surface tension on a staggered grid
  * (pass 1 moves the water, pass 2 its depth). Pass 3 lights it from above: a tiled
@@ -17,8 +17,8 @@ const PAD = 24 // extra cells past each screen edge, where waves fade out unseen
 const STEPS = 612 // simulation steps per second at the reference ring speed
 const REF_SPEED = 0.8 // ring speed (screen heights per second) that STEPS is tuned for
 const MAX_STEPS = 22 // per frame; a slow device gets slow motion, not a pile-up
-const MAX_HITS = 40 // drops pushing on the water in one step
-const PUSH_STEPS = 26 // how long a drop keeps pushing as it collapses
+const MAX_HITS = 24 // drops pressing on the water in one step
+const PRESS_STEPS = 10 // how long a drop takes to press its dent
 
 const rt = createRuntime()
 // Simulation cells in one screen height: fewer on the lower quality settings.
@@ -27,7 +27,7 @@ const UNIT = ROWS / 400 // drop sizes below are in cells of a 400-row grid
 const params = rt.params({
   rate: { value: Math.round(rt.random(150, 180)), min: 2, max: 400, step: 1, scale: 'log', label: 'Drop rate' },
   speed: { value: 1, min: 0.1, max: 1.6, step: 0.01, label: 'Ring speed' },
-  seam: { value: 1, min: 0.2, max: 2, step: 0.05, label: 'Seam strength' },
+  strength: { value: 1, min: 0.2, max: 2, step: 0.05, label: 'Ripple strength' },
   hue: { value: +rt.random(0.48, 0.58).toFixed(2), min: 0, max: 1, step: 0.01, label: 'Water hue' },
 })
 // Music: loudness makes it rain harder, each beat lands one big drop.
@@ -47,9 +47,6 @@ vec4 S(int dx, int dy) { return texelFetch(u_state, clamp(at + ivec2(dx, dy), iv
 `
 
 const FLOW = `${HEAD}
-uniform int u_hitCount;
-uniform vec4 u_hits[${MAX_HITS}]; // x, y (cells), radius (cells), push
-
 void main() {
   at = ivec2(gl_FragCoord.xy); top = ivec2(u_res) - 1;
   vec4 c = S(0, 0), e = S(1, 0), w = S(-1, 0), n = S(0, 1), s = S(0, -1);
@@ -70,25 +67,16 @@ void main() {
   float le = ee.r + c.r + ne.r + se.r - 4.0 * e.r;
   float ln = ne.r + nw.r + nn.r + c.r - 4.0 * n.r;
   // Deep ridges are held to the wave speed of the resting film, which keeps the steps stable.
-  u += (-0.035 * (e.r - c.r) + 0.011 * (le - lc)) / max(1.0, max(c.r, e.r));
-  v += (-0.035 * (n.r - c.r) + 0.011 * (ln - lc)) / max(1.0, max(c.r, n.r));
+  u += (-0.035 * (e.r - c.r) + 0.014 * (le - lc)) / max(1.0, max(c.r, e.r));
+  v += (-0.035 * (n.r - c.r) + 0.014 * (ln - lc)) / max(1.0, max(c.r, n.r));
   // A little viscosity.
-  u += 0.045 * (e.g + w.g + n.g + s.g - 4.0 * c.g);
-  v += 0.045 * (e.b + w.b + n.b + s.b - 4.0 * c.b);
+  u += 0.009 * (e.g + w.g + n.g + s.g - 4.0 * c.g);
+  v += 0.009 * (e.b + w.b + n.b + s.b - 4.0 * c.b);
 
   // The floor drags on the film, hardest where it is thin.
   u *= 1.0 - 0.0013 * (1.0 + 0.4 / max(0.5 * (c.r + e.r), 0.15));
   v *= 1.0 - 0.0013 * (1.0 + 0.4 / max(0.5 * (c.r + n.r), 0.15));
 
-  // A landing drop throws the water under it outward.
-  for (int i = 0; i < u_hitCount; i++) {
-    vec4 hit = u_hits[i];
-    vec2 p = (gl_FragCoord.xy + vec2(0.5, 0.0) - hit.xy) / hit.z;
-    vec2 q = (gl_FragCoord.xy + vec2(0.0, 0.5) - hit.xy) / hit.z;
-    if (dot(p, p) > 9.0) continue;
-    u += hit.w * p.x * exp(-dot(p, p));
-    v += hit.w * q.y * exp(-dot(q, q));
-  }
   // Speed limit, the same in every direction so that craters stay round.
   u *= 0.45 / max(0.45, length(vec2(u, a.y)));
   v *= 0.45 / max(0.45, length(vec2(b.x, v)));
@@ -97,7 +85,7 @@ void main() {
 
 const DEPTH = `${HEAD}
 uniform int u_hitCount;
-uniform vec4 u_hits[${MAX_HITS}];
+uniform vec4 u_hits[${MAX_HITS}]; // x, y (cells), radius (cells), dent
 
 // Water crossing a cell edge: the same halfway house, and plain upwind where the film is thin.
 float flux(float speed, float from, float to) {
@@ -110,8 +98,10 @@ void main() {
   vec4 c = S(0, 0), e = S(1, 0), w = S(-1, 0), n = S(0, 1), s = S(0, -1);
   float h = c.r - flux(c.g, c.r, e.r) + flux(w.g, w.r, c.r) - flux(c.b, c.r, n.r) + flux(s.b, s.r, c.r);
   for (int i = 0; i < u_hitCount; i++) {
-    vec2 a = (gl_FragCoord.xy - u_hits[i].xy) / u_hits[i].z;
-    h += 0.05 * u_hits[i].w * exp(-dot(a, a));
+    // A landing drop presses a dent with a low, soft rim. It moves water but adds none.
+    vec2 p = (gl_FragCoord.xy - u_hits[i].xy) / u_hits[i].z;
+    float a = dot(p, p);
+    if (a < 9.0) h -= u_hits[i].w * (1.0 - a) * exp(-a);
   }
   // Water runs off to the drain as fast as it falls, so the film keeps its depth.
   h += (1.0 - h) * 0.0005;
@@ -167,19 +157,20 @@ float glow(vec2 r, vec2 at, vec2 size, float soft) {
 
 void main() {
   float asp = u_res.x / u_res.y;
-  vec2 e = 1.4 / u_grid;
+  vec2 e = 1.7 / u_grid;
   vec2 at = mix(vec2(${PAD}.0), u_grid - ${PAD}.0, v_uv) / u_grid;
   float h = depth(at);
   float l = depth(at - vec2(e.x, 0.0)), r = depth(at + vec2(e.x, 0.0));
   float b = depth(at - vec2(0.0, e.y)), t = depth(at + vec2(0.0, e.y));
-  vec2 slope = vec2(r - l, t - b) * 0.36;
-  vec3 n = normalize(vec3(-slope * 8.0 / (1.0 + 4.0 * length(slope)), 1.0));
+  vec2 slope = vec2(r - l, t - b);
+  vec3 n = normalize(vec3(-slope * 11.0 / (1.0 + 12.0 * length(slope)), 1.0));
 
-  // Look down through the water: slopes bend the view of the floor, and the humps in
+  // Look down through the water (steep slopes count for less, which keeps fresh drops
+  // from outshining the old ripples): slopes bend the view of the floor, and the humps in
   // the surface act as lenses that gather light into bright lines beneath them.
-  vec2 p = v_uv * vec2(asp, 1.0) - slope * 0.07 * h;
+  vec2 p = v_uv * vec2(asp, 1.0) - slope * 0.05 / (1.0 + 3.0 * length(slope));
   float bend = l + r + b + t - 4.0 * h;
-  float focus = 1.0 - bend * (bend > 0.0 ? 3.5 : 7.5) / (1.0 + 3.0 * abs(bend));
+  float focus = 1.0 - bend * (bend > 0.0 ? 9.0 : 16.0) / (1.0 + 16.0 * abs(bend));
   vec3 col = floorAt(p) * focus;
   col *= exp(-vec3(0.30, 0.10, 0.07) * (h - 1.0) * 0.8);
   col += hsl(u_hue, 0.5, 0.5) * clamp(h - 1.0, 0.0, 2.0) * 0.045;
@@ -187,9 +178,9 @@ void main() {
   // Reflections.
   vec2 m = 2.0 * n.xy * n.z + (v_uv - 0.5) * vec2(asp, 1.0) * 0.35;
   float fres = 0.04 + 0.96 * pow(1.0 - n.z, 4.0);
-  float lamp = glow(m, vec2(-0.52, 0.62), vec2(0.26, 0.20), 0.10);
-  float strip = glow(m, vec2(0.72, -0.35), vec2(0.12, 0.45), 0.12);
-  col += vec3(1.0, 0.985, 0.95) * lamp * 0.85 + vec3(0.75, 0.88, 1.0) * strip * 0.28;
+  float lamp = glow(m, vec2(-0.52, 0.62), vec2(0.25, 0.19), 0.17);
+  float strip = glow(m, vec2(0.72, -0.35), vec2(0.12, 0.45), 0.20);
+  col += vec3(1.0, 0.985, 0.95) * lamp * 0.9 + vec3(0.75, 0.88, 1.0) * strip * 0.28;
   col += hsl(u_hue - 0.03, 0.25, 0.75) * fres * smoothstep(-0.6, 1.2, m.y) * 0.8;
 
   vec2 v = v_uv - 0.5;
@@ -223,7 +214,7 @@ window.addEventListener('resize', resize)
 
 // Drops waiting to land: { x, y (cells), size, wait (seconds) }
 let falling = []
-let pushing = [] // drops hitting the water right now
+let pressing = [] // drops hitting the water right now
 
 // Real rain is mostly small drops with a few fat ones. A fat one also throws up a
 // crown, whose beads come down around it a moment later.
@@ -269,14 +260,14 @@ function advance(dt) {
   const later = []
   for (const d of falling) {
     d.wait -= dt
-    if (d.wait > 0) later.push(d)
-    else if (pushing.length < MAX_HITS) {
+    if (d.wait > 0 || pressing.length >= MAX_HITS) later.push(d)
+    else {
       // Few drops fall dead straight: each skids a little, which makes its crater lopsided.
       const skid = rt.random(0, 0.3) * UNIT
       const way = rt.random(0, 6.28)
-      pushing.push({
+      pressing.push({
         x: d.x, y: d.y, vx: Math.cos(way) * skid, vy: Math.sin(way) * skid,
-        radius: (5 + 9 * d.size) * UNIT, push: params.seam * (0.06 + 0.07 * d.size), left: PUSH_STEPS,
+        radius: (4.5 + 5 * d.size) * UNIT, dent: (params.strength * (0.2 + 0.26 * d.size)) / PRESS_STEPS, left: PRESS_STEPS,
       })
     }
   }
@@ -287,19 +278,18 @@ function advance(dt) {
   const steps = Math.max(1, Math.floor(debt))
   debt = Math.max(0, debt - steps)
   for (let i = 0; i < steps; i++) {
-    pushing.forEach((d, j) => {
+    pressing.forEach((d, j) => {
       d.x += d.vx
       d.y += d.vy
-      hits.set([d.x + PAD, d.y + PAD, d.radius, (d.push * d.left--) / PUSH_STEPS], j * 4)
+      hits.set([d.x + PAD, d.y + PAD, d.radius, d.dent], j * 4)
+      d.left--
     })
-    for (const pass of [flowPass, depthPass]) {
-      pipe.run(pass, { u_state: film }, next, (u) => {
-        u.i('u_hitCount', pushing.length)
-        if (pushing.length) gl.uniform4fv(pass.loc('u_hits'), hits)
-      })
-      ;[film, next] = [next, film]
-    }
-    pushing = pushing.filter((d) => d.left > 0)
+    pipe.run(flowPass, { u_state: film }, next)
+    pipe.run(depthPass, { u_state: next }, film, (u) => {
+      u.i('u_hitCount', pressing.length)
+      if (pressing.length) gl.uniform4fv(depthPass.loc('u_hits'), hits)
+    })
+    pressing = pressing.filter((d) => d.left > 0)
   }
 }
 
