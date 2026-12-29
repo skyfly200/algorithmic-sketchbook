@@ -17,16 +17,16 @@ const PAD = 24 // extra cells past each screen edge, where waves fade out unseen
 const STEPS = 612 // simulation steps per second at the reference ring speed
 const REF_SPEED = 0.8 // ring speed (screen heights per second) that STEPS is tuned for
 const MAX_STEPS = 22 // per frame; a slow device gets slow motion, not a pile-up
-const MAX_HITS = 24 // drops pushing on the water in one step
-const PUSH_STEPS = 34 // how long a drop keeps pushing as it collapses
+const MAX_HITS = 40 // drops pushing on the water in one step
+const PUSH_STEPS = 26 // how long a drop keeps pushing as it collapses
 
 const rt = createRuntime()
 // Simulation cells in one screen height: fewer on the lower quality settings.
 const ROWS = Math.round(340 * (0.6 + 0.4 * rt.detail))
 const UNIT = ROWS / 400 // drop sizes below are in cells of a 400-row grid
 const params = rt.params({
-  rate: { value: Math.round(rt.random(58, 68)), min: 2, max: 200, step: 1, scale: 'log', label: 'Drop rate' },
-  speed: { value: 0.8, min: 0.1, max: 1.6, step: 0.01, label: 'Ring speed' },
+  rate: { value: Math.round(rt.random(150, 180)), min: 2, max: 400, step: 1, scale: 'log', label: 'Drop rate' },
+  speed: { value: 1, min: 0.1, max: 1.6, step: 0.01, label: 'Ring speed' },
   seam: { value: 1, min: 0.2, max: 2, step: 0.05, label: 'Seam strength' },
   hue: { value: +rt.random(0.48, 0.58).toFixed(2), min: 0, max: 1, step: 0.01, label: 'Water hue' },
 })
@@ -235,6 +235,13 @@ function land(x, y, size) {
     wait: 0,
   }
   falling.push(d)
+  // Shower jets break up into little trains of drops, so some bring company.
+  if (x === undefined && rt.random(0, 1) < 0.22) {
+    const more = Math.round(rt.random(1, 4))
+    for (let i = 1; i <= more; i++) {
+      falling.push({ x: d.x + rt.random(-34, 34) * UNIT, y: d.y + rt.random(-34, 34) * UNIT, size: rt.random(0.35, 0.95), wait: i * rt.random(0.02, 0.06) })
+    }
+  }
   if (d.size < 1) return
   const beads = Math.round(rt.random(2, 5) * d.size)
   const turn = rt.random(0, 6.28)
@@ -249,18 +256,29 @@ canvas.addEventListener('pointerdown', (e) =>
 
 const hits = new Float32Array(MAX_HITS * 4)
 let wait = 0
+let gust = 1
 let debt = 0
 
 function advance(dt) {
-  // Random gaps between drops (a Poisson process), so the rhythm never settles.
-  wait -= dt * params.rate
+  // Random gaps between drops (a Poisson process), in gusts that swell and drop away,
+  // so the rhythm never settles.
+  gust += (rt.random(0.35, 1.9) - gust) * Math.min(1, dt * 7)
+  wait -= dt * params.rate * gust
   while (wait <= 0) { land(); wait -= Math.log(1 - rt.random(0, 0.999)) }
 
   const later = []
   for (const d of falling) {
     d.wait -= dt
     if (d.wait > 0) later.push(d)
-    else if (pushing.length < MAX_HITS) pushing.push({ x: d.x, y: d.y, radius: (5 + 9 * d.size) * UNIT, push: params.seam * (0.05 + 0.06 * d.size), left: PUSH_STEPS })
+    else if (pushing.length < MAX_HITS) {
+      // Few drops fall dead straight: each skids a little, which makes its crater lopsided.
+      const skid = rt.random(0, 0.3) * UNIT
+      const way = rt.random(0, 6.28)
+      pushing.push({
+        x: d.x, y: d.y, vx: Math.cos(way) * skid, vy: Math.sin(way) * skid,
+        radius: (5 + 9 * d.size) * UNIT, push: params.seam * (0.06 + 0.07 * d.size), left: PUSH_STEPS,
+      })
+    }
   }
   falling = later.slice(-400)
 
@@ -269,7 +287,11 @@ function advance(dt) {
   const steps = Math.max(1, Math.floor(debt))
   debt = Math.max(0, debt - steps)
   for (let i = 0; i < steps; i++) {
-    pushing.forEach((d, j) => hits.set([d.x + PAD, d.y + PAD, d.radius, (d.push * d.left--) / PUSH_STEPS], j * 4))
+    pushing.forEach((d, j) => {
+      d.x += d.vx
+      d.y += d.vy
+      hits.set([d.x + PAD, d.y + PAD, d.radius, (d.push * d.left--) / PUSH_STEPS], j * 4)
+    })
     for (const pass of [flowPass, depthPass]) {
       pipe.run(pass, { u_state: film }, next, (u) => {
         u.i('u_hitCount', pushing.length)
