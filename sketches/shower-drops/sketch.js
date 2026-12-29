@@ -13,18 +13,18 @@
 import { createRuntime } from '../_lib/runtime.js'
 import { createGLPipe } from '../_lib/glpipe.js'
 
-const MAX = 48 // drops alive at once (uniform array size)
-const REACH = 0.36 // push of a full-grown drop, in screen heights
+const MAX = 88 // drops alive at once (uniform array size)
+const REACH = 0.24 // push of a full-grown drop, in screen heights
 
 const rt = createRuntime()
 const params = rt.params({
-  rate: { value: +rt.random(6, 8).toFixed(1), min: 0.5, max: 14, step: 0.1, label: 'Drop rate' },
-  speed: { value: 0.3, min: 0.08, max: 0.8, step: 0.01, label: 'Ring speed' },
+  rate: { value: Math.round(rt.random(40, 48)), min: 1, max: 100, step: 1, scale: 'log', label: 'Drop rate' },
+  speed: { value: 0.8, min: 0.1, max: 2, step: 0.01, label: 'Ring speed' },
   seam: { value: 1, min: 0, max: 2, step: 0.05, label: 'Seam strength' },
   hue: { value: +rt.random(0.48, 0.6).toFixed(2), min: 0, max: 1, step: 0.01, label: 'Water hue' },
 })
 // Music: loudness makes it rain harder, each beat lands one big drop.
-rt.mapInput('audio.volume', 'rate', 0.4)
+rt.mapInput('audio.volume', 'rate', 0.2)
 rt.onBeat(({ energy }) => land(undefined, undefined, 1.3 + 0.4 * (energy || 0)))
 
 const HEIGHT = `#version 300 es
@@ -56,14 +56,14 @@ void main() {
   }
 
   // Rings: a crest with a few ripples trailing behind it. A ring runs freely in its
-  // own cell and only a little of it leaks through a seam.
+  // own cell and a fainter wave carries on through the seams.
   float h = 0.0;
   for (int i = 0; i < u_count; i++) {
     vec4 d = u_drops[i];
     float len = length(p - d.xy);
     float x = (len - d.z) / 0.016;
     if (x > 3.0 || x < -9.0) continue;
-    float own = 0.12 + 0.88 * exp(-9.0 * max(0.0, len / d.w - q1));
+    float own = 0.3 + 0.7 * exp(-9.0 * max(0.0, len / d.w - q1));
     float wave = x > 0.0 ? exp(-x * x) : cos(x * 1.9) * exp(x * 0.42);
     h += wave * u_amp[i] * own;
   }
@@ -126,7 +126,7 @@ const canvas = document.getElementById('canvas')
 const pipe = createGLPipe({ rt, src: null, canvas })
 const heightPass = pipe.program(HEIGHT)
 const lightPass = pipe.program(LIGHT)
-const film = pipe.target({ float: true })
+const film = pipe.target({ float: true, scale: 0.75 }) // many drops per pixel, so save a little here
 
 const aspect = () => pipe.width / pipe.height
 let drops = []
@@ -171,7 +171,7 @@ function frame(now) {
   step(dt)
 
   drops.forEach((d, i) => {
-    const kick = 1 + 1.4 * Math.exp(-d.age * 1.6) // a fresh drop shoves hardest
+    const kick = 1 + 1.4 * Math.exp((-d.age * 1.6) / d.pace) // a fresh drop shoves hardest
     const fade = 1 - smooth(0.45, 1, d.age / d.life)
     spots.set([d.x, d.y, d.r, Math.max(1e-4, REACH * (1 - Math.exp(-d.r / REACH)) * d.size * kick * fade)], i * 4)
     amps[i] = d.size * Math.exp((-d.age * 0.85) / d.pace) * fade
