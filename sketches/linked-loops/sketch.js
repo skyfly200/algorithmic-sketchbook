@@ -4,7 +4,7 @@
  * dimensions, so in three it swells, leans over and rolls through itself without a cut.
  */
 import { createRuntime } from '../_lib/runtime.js'
-import { createSky, LOOK, wrap } from '../_lib/sky.js'
+import { createSky, LOOK } from '../_lib/sky.js'
 
 const MAX = 36
 const rt = createRuntime()
@@ -23,51 +23,53 @@ rt.mapInput('audio.pulse', 'brightness', 0.25)
 
 const PICTURE = `
 uniform int u_loops;
-uniform float u_run;
-uniform vec4 u_loop[${MAX}];  // center and radius
-uniform vec4 u_face[${MAX}];  // the way it faces, and its place in the ring (0 to 1)
-uniform vec3 u_from[${MAX}];  // toward its first point
-// Light from the thread of loop i, d steps away, at the point "at" of the loop.
-vec3 thread(int i, float d, vec3 at, vec3 m) {
-  float near = clamp((9.4 - length(m + at)) / 4.6, 0.0, 1.0), wide = mix(0.6, 2.6, near * near);
-  float core = smoothstep(wide + 1.2, max(wide - 1.2, 0.0), d);
+uniform vec4 u_loop[${MAX}];  // from the camera to its center, and its radius
+uniform vec4 u_face[${MAX}];  // the way it faces, and how far its plane is from the camera
+uniform vec4 u_run[${MAX}];   // toward the light that runs along it, and its place in the ring (0 to 1)
+const float REACH = 70.0;     // the glow of a thread ends here
+
+// Light from a thread d steps away; to is the way from the center of its loop to the thread, z how near it is (0 to 1).
+vec3 thread(float d, vec3 to, float z, vec4 run) {
+  float wide = mix(0.6, 2.6, z * z), core = smoothstep(wide + 1.2, max(wide - 1.2, 0.0), d);
   if (u_show < 0.5)
-    return (core * mix(0.1, 0.34, near) + exp(-d / 9.0) * 0.07 * near) * mix(vec3(0.26, 0.19, 0.2), vec3(0.42, 0.27, 0.16), near) * 0.62;
-  float place = u_face[i].w, turn = atan(dot(at, cross(u_face[i].xyz, u_from[i])), dot(at, u_from[i]));
-  float run = pow(0.5 + 0.5 * cos(turn - u_run - place * 2.0 * PI * 3.0), 8.0); // light that runs along the thread
-  vec3 col = ramp(0.5 + 0.5 * cos(place * 2.0 * PI));
-  float lit = mix(0.12, 1.0, near * near) * (0.55 + 1.6 * run);
-  return (core * mix(col, vec3(1.0, 0.9, 0.78), 0.25 + 0.4 * run) + col * (0.34 * exp(-d / 5.0) + 0.10 * exp(-d / 24.0))) * lit;
+    return (core * mix(0.1, 0.34, z) + exp(-d / 9.0) * 0.07 * z) * mix(vec3(0.26, 0.19, 0.2), vec3(0.42, 0.27, 0.16), z) * 0.62;
+  float r = 0.5 + 0.5 * dot(to, run.xyz), end = 1.0 - d / REACH;
+  r *= r; r *= r; r *= r;
+  vec3 col = ramp(0.5 + 0.5 * cos(run.w * 2.0 * PI));
+  return (core * mix(col, vec3(1.0, 0.9, 0.78), 0.25 + 0.4 * r) + col * (0.34 * exp(-0.2 * d) + 0.13 * exp(-0.042 * d) * end * end))
+       * mix(0.12, 1.0, z * z) * (0.55 + 1.6 * r);
 }
+float nearness(vec3 at) { return clamp((9.4 - length(at)) / 4.6, 0.0, 1.0); }
+
 vec3 picture(vec2 p, float px) {
-  vec3 ro = vec3(0.0, 0.0, 7.0), D = vec3(p.x, -p.y, -2.6), glow = vec3(0.0);
+  vec3 D = vec3(p.x, -p.y, -2.6), glow = vec3(0.0); // the ray of this pixel
   float dot1 = max(px, 1.0 / 450.0); // one step of thread width, the same part of the picture at any size
+  float DD = dot(D, D);
   for (int i = 0; i < u_loops; i++) {
-    vec3 N = u_face[i].xyz;
-    vec4 C = u_loop[i];
-    // A circle seen in space is a conic on the screen: F = 0. F, its slope and its bow give the
+    vec3 m = u_loop[i].xyz, N = u_face[i].xyz;
+    float r = u_loop[i].w, k = u_face[i].w, mm = dot(m, m), mD = dot(m, D);
+    // How far the ray misses the ball round the loop, in steps. Most loops end here for most pixels.
+    float past = max(sqrt(max(mm - mD * mD / DD, 0.0)) - r, 0.0) * 2.6 / (sqrt(mm) + 0.3 * r) / dot1;
+    if (past > REACH) continue;
+    // A circle seen in space is a conic on the screen: F = 0. F, its slope g and its bow give the
     // distance to the thread, also where the circle is seen edge on.
-    vec3 m = C.xyz - ro;
-    float k = dot(m, N), q = dot(D, N), r2 = C.w * C.w;
+    float q = dot(D, N), r2 = r * r, Vm = k * mD - q * mm;
     vec3 V = k * D - q * m;
     float F = dot(V, V) - r2 * q * q;
-    vec2 g = 2.0 * vec2(k * V.x - N.x * dot(V, m) - r2 * q * N.x, k * V.y - N.y * dot(V, m) - r2 * q * N.y);
-    float bow = abs(2.0 * k * k - 2.0 * k * dot(N.xy, m.xy) + dot(N.xy, N.xy) * (dot(m, m) - r2)); // how fast the slope changes
+    vec2 g = 2.0 * (k * V.xy - N.xy * (Vm + r2 * q));
+    float slope = length(g), bow;
     if (F > 0.0) { // outside the loop: the bow straight toward it
-      vec2 u = g / max(length(g), 1e-9);
+      vec2 u = g / max(slope, 1e-9);
       float n = dot(N.xy, u);
-      vec3 w = vec3(k * u, 0.0) - n * m;
-      bow = max(dot(w, w) - r2 * n * n, 0.0);
-    }
-    float half1 = 0.5 * length(g), root = half1 + sqrt(max(half1 * half1 - F * bow, 0.0)), d = abs(F) / max(root, 1e-6) / dot1;
-    // Seen edge on, the conic is an endless line. The glow stays with the loop: outside its ball, the ball is what counts.
-    float past = max(length(m - D * dot(m, D) / dot(D, D)) - C.w, 0.0) * 2.6 / (length(m) + 0.3 * C.w) / dot1;
-    d = max(d, past);
-    if (d > 100.0) continue; // its glow has gone
-    vec3 at = C.w * normalize(V * (k < 0.0 ? -1.0 : 1.0) + 1e-6); // the point of the circle nearest to this ray
-    glow += thread(i, d, at, m);
+      bow = max(k * k - 2.0 * k * n * dot(u, m.xy) + n * n * (mm - r2), 0.0);
+    } else bow = abs(2.0 * k * k - 2.0 * k * dot(N.xy, m.xy) + dot(N.xy, N.xy) * (mm - r2));
+    float root = 0.5 * slope + sqrt(max(0.25 * slope * slope - F * bow, 0.0));
+    float d = max(abs(F) / max(root, 1e-6) / dot1, past);
+    if (d > REACH) continue;
+    vec3 to = normalize(V * (k < 0.0 ? -1.0 : 1.0) + 1e-6);
+    glow += thread(d, to, nearness(m + r * to), u_run[i]);
     float d2 = max(root / max(bow, 1e-6) / dot1, past); // the far side of the loop, which counts too where a loop is seen edge on
-    if (d2 < 100.0) glow += thread(i, d2, -at, m);
+    if (d2 < REACH) glow += thread(d2, -to, nearness(m - r * to), u_run[i]);
   }
   if (u_show > 0.5) return glow * 1.15;
   return studio(p, 0.9) * 0.92 + glow * mix(0.35, 1.0, smoothstep(0.25, 0.8, length(p - FLOWER)));
@@ -83,10 +85,11 @@ const turnY = ([x, y, z], a) => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.
 
 const loop = new Float32Array(MAX * 4)
 const face = new Float32Array(MAX * 4)
-const from = new Float32Array(MAX * 3)
+const light = new Float32Array(MAX * 4)
+const CAMERA = [0, 0, 7]
 
 // Three points of each fiber, turned in four dimensions and brought into space, give its circle.
-function place(count, spread, { ring, roll, tilt, yaw, at }) {
+function place(count, spread, run, { ring, roll, tilt, yaw, at }) {
   const wide = Math.cos(spread), high = Math.sin(spread)
   const cr = Math.cos(roll), sr = Math.sin(roll)
   for (let i = 0; i < count; i++) {
@@ -99,9 +102,11 @@ function place(count, spread, { ring, roll, tilt, yaw, at }) {
     const a = sub(B, A), b = sub(C, A), n = cross(a, b)
     const mid = add(A, mul(add(mul(cross(n, a), dot(b, b)), mul(cross(b, n), dot(a, a))), 1 / (2 * dot(n, n))))
     const out = sub(A, mid), r = Math.hypot(...out)
-    loop.set([...mid, r], i * 4)
-    face.set([...mul(n, 1 / Math.hypot(...n)), i / count], i * 4)
-    from.set(mul(out, 1 / r), i * 3)
+    const N = mul(n, 1 / Math.hypot(...n)), eye = sub(mid, CAMERA), here = i / count
+    const e1 = mul(out, 1 / r), e2 = cross(N, e1), turn = run + here * 6 * Math.PI // three lights lead round the ring
+    loop.set([...eye, r], i * 4)
+    face.set([...N, dot(eye, N)], i * 4)
+    light.set([...add(mul(e1, Math.cos(turn)), mul(e2, Math.sin(turn))), here], i * 4)
   }
 }
 
@@ -115,13 +120,12 @@ createSky({
     const ring = start + rt.phase('ring', params.speed * (show ? 0.09 : 0.012))
     // The roll swings, and stops short of the point where a loop would open into an endless line.
     const roll = 0.52 * (Math.PI / 2 - params.spread) * Math.sin(go('roll', 0.11))
-    place(count, params.spread, show
+    place(count, params.spread, rt.phase('run', params.speed * 0.9), show
       ? { ring, roll, tilt: go('tilt', 0.07), yaw: go('yaw', 0.05) * 1.7, at: [0, 0, 0] }
       : { ring, roll: 0, tilt: -0.62, yaw: 0.35, at: [0.05, 0.2, -0.3] })
     u.i('u_loops', count)
-    u.f('u_run', wrap(rt.phase('run', params.speed * 0.9), 2 * Math.PI))
     gl.uniform4fv(loc('u_loop[0]'), loop)
     gl.uniform4fv(loc('u_face[0]'), face)
-    gl.uniform3fv(loc('u_from[0]'), from)
+    gl.uniform4fv(loc('u_run[0]'), light)
   },
 })
