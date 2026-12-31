@@ -53,11 +53,20 @@ vec3 picture(vec2 p, float px) {
     float F = dot(V, V) - r2 * q * q;
     vec2 g = 2.0 * vec2(k * V.x - N.x * dot(V, m) - r2 * q * N.x, k * V.y - N.y * dot(V, m) - r2 * q * N.y);
     float bow = abs(2.0 * k * k - 2.0 * k * dot(N.xy, m.xy) + dot(N.xy, N.xy) * (dot(m, m) - r2)); // how fast the slope changes
-    float half1 = 0.5 * length(g), root = half1 + sqrt(half1 * half1 + abs(F) * bow), d = abs(F) / max(root, 1e-6) / dot1;
+    if (F > 0.0) { // outside the loop: the bow straight toward it
+      vec2 u = g / max(length(g), 1e-9);
+      float n = dot(N.xy, u);
+      vec3 w = vec3(k * u, 0.0) - n * m;
+      bow = max(dot(w, w) - r2 * n * n, 0.0);
+    }
+    float half1 = 0.5 * length(g), root = half1 + sqrt(max(half1 * half1 - F * bow, 0.0)), d = abs(F) / max(root, 1e-6) / dot1;
+    // Seen edge on, the conic is an endless line. The glow stays with the loop: outside its ball, the ball is what counts.
+    float past = max(length(m - D * dot(m, D) / dot(D, D)) - C.w, 0.0) * 2.6 / (length(m) + 0.3 * C.w) / dot1;
+    d = max(d, past);
     if (d > 100.0) continue; // its glow has gone
     vec3 at = C.w * normalize(V * (k < 0.0 ? -1.0 : 1.0) + 1e-6); // the point of the circle nearest to this ray
     glow += thread(i, d, at, m);
-    float d2 = root / max(bow, 1e-6) / dot1; // the far side of the loop, which counts too where a loop is seen edge on
+    float d2 = max(root / max(bow, 1e-6) / dot1, past); // the far side of the loop, which counts too where a loop is seen edge on
     if (d2 < 100.0) glow += thread(i, d2, -at, m);
   }
   if (u_show > 0.5) return glow * 1.15;
