@@ -1,0 +1,16 @@
+{
+  "title": "Lensed Stars",
+  "description": "Stars and clouds of dust seen past a heavy, dark thing. The real lens equation bends the sky: stars that pass behind the ring are drawn out into arcs, and a second, turned-over sky shows inside it. Bend, zoom, stars, speed and colour are live. Bass opens the ring and beats flash it. The Look switch also holds the quiet original from the Hyphi customizers.",
+  "tags": [
+    "space",
+    "stars",
+    "black-hole",
+    "shader",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-30"
+}

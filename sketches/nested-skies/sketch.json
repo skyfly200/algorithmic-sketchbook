@@ -1,0 +1,16 @@
+{
+  "title": "Nested Skies",
+  "description": "Circles turned inside out in each other, again and again: bubbles of sky that nest without end, with stars and dust behind the large ones. The picture drifts across an endless plane. Fold, detail, zoom, speed and colour are live. Bass folds the bubbles into each other and beats light them. The Look switch also holds the quiet original from the Hyphi customizers.",
+  "tags": [
+    "fractal",
+    "bubbles",
+    "stars",
+    "shader",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-30"
+}

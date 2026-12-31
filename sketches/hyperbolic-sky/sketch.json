@@ -1,0 +1,16 @@
+{
+  "title": "Hyperbolic Sky",
+  "description": "One patch of sky mirrored again and again through hyperbolic space. Every tile is the same size there; to us they shrink toward the horizon. The pattern slides along one of its own mirror lines, so it never ends. Sides of a tile (5 to 8), lines of light, zoom, speed and colour are live. Beats light the lines. The Look switch also holds the quiet original from the Hyphi customizers.",
+  "tags": [
+    "geometry",
+    "tiling",
+    "stars",
+    "shader",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-30"
+}
