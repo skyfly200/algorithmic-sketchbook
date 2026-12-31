@@ -27,6 +27,18 @@ uniform float u_run;
 uniform vec4 u_loop[${MAX}];  // center and radius
 uniform vec4 u_face[${MAX}];  // the way it faces, and its place in the ring (0 to 1)
 uniform vec3 u_from[${MAX}];  // toward its first point
+// Light from the thread of loop i, d steps away, at the point "at" of the loop.
+vec3 thread(int i, float d, vec3 at, vec3 m) {
+  float near = clamp((9.4 - length(m + at)) / 4.6, 0.0, 1.0), wide = mix(0.6, 2.6, near * near);
+  float core = smoothstep(wide + 1.2, max(wide - 1.2, 0.0), d);
+  if (u_show < 0.5)
+    return (core * mix(0.1, 0.34, near) + exp(-d / 9.0) * 0.07 * near) * mix(vec3(0.26, 0.19, 0.2), vec3(0.42, 0.27, 0.16), near) * 0.62;
+  float place = u_face[i].w, turn = atan(dot(at, cross(u_face[i].xyz, u_from[i])), dot(at, u_from[i]));
+  float run = pow(0.5 + 0.5 * cos(turn - u_run - place * 2.0 * PI * 3.0), 8.0); // light that runs along the thread
+  vec3 col = ramp(0.5 + 0.5 * cos(place * 2.0 * PI));
+  float lit = mix(0.12, 1.0, near * near) * (0.55 + 1.6 * run);
+  return (core * mix(col, vec3(1.0, 0.9, 0.78), 0.25 + 0.4 * run) + col * (0.34 * exp(-d / 5.0) + 0.10 * exp(-d / 24.0))) * lit;
+}
 vec3 picture(vec2 p, float px) {
   vec3 ro = vec3(0.0, 0.0, 7.0), D = vec3(p.x, -p.y, -2.6), glow = vec3(0.0);
   float dot1 = max(px, 1.0 / 450.0); // one step of thread width, the same part of the picture at any size
@@ -41,28 +53,12 @@ vec3 picture(vec2 p, float px) {
     float F = dot(V, V) - r2 * q * q;
     vec2 g = 2.0 * vec2(k * V.x - N.x * dot(V, m) - r2 * q * N.x, k * V.y - N.y * dot(V, m) - r2 * q * N.y);
     float bow = abs(2.0 * k * k - 2.0 * k * dot(N.xy, m.xy) + dot(N.xy, N.xy) * (dot(m, m) - r2)); // how fast the slope changes
-    float half1 = 0.5 * length(g), d = abs(F) / max(half1 + sqrt(half1 * half1 + abs(F) * bow), 1e-6) / dot1;
+    float half1 = 0.5 * length(g), root = half1 + sqrt(half1 * half1 + abs(F) * bow), d = abs(F) / max(root, 1e-6) / dot1;
     if (d > 100.0) continue; // its glow has gone
-    vec3 at = C.w * normalize(V * (q < 0.0 ? -1.0 : 1.0) + 1e-6); // the point of the circle nearest to this ray
-    // Away from the thread that point can leap to the other side, so the glow takes the middle of the loop there.
-    float off = smoothstep(2.0, 16.0, d), t = mix(length(m + at), length(m), off);
-    float seen = smoothstep(-0.4, -1.6, mix((m + at).z, m.z, off)); // 0 behind the camera
-    if (seen <= 0.0) continue;
-    float near = clamp((9.4 - t) / 4.6, 0.0, 1.0), wide = mix(0.6, 2.6, near * near);
-    float core = smoothstep(wide + 1.2, max(wide - 1.2, 0.0), d);
-    if (u_show > 0.5) {
-      float place = u_face[i].w, run = 0.2;
-      if (off < 1.0) { // light that runs along the thread
-        float turn = atan(dot(at, cross(N, u_from[i])), dot(at, u_from[i]));
-        run = mix(pow(0.5 + 0.5 * cos(turn - u_run - place * 2.0 * PI * 3.0), 8.0), run, off);
-      }
-      vec3 col = ramp(0.5 + 0.5 * cos(place * 2.0 * PI));
-      float lit = mix(0.12, 1.0, near * near) * seen * (0.55 + 1.6 * run);
-      glow += (core * mix(col, vec3(1.0, 0.9, 0.78), 0.25 + 0.4 * run) + col * (0.34 * exp(-d / 5.0) + 0.10 * exp(-d / 24.0))) * lit;
-    } else {
-      float v = core * mix(0.1, 0.34, near) + exp(-d / 9.0) * 0.07 * near;
-      glow += v * mix(vec3(0.26, 0.19, 0.2), vec3(0.42, 0.27, 0.16), near) * 0.62;
-    }
+    vec3 at = C.w * normalize(V * (k < 0.0 ? -1.0 : 1.0) + 1e-6); // the point of the circle nearest to this ray
+    glow += thread(i, d, at, m);
+    float d2 = root / max(bow, 1e-6) / dot1; // the far side of the loop, which counts too where a loop is seen edge on
+    if (d2 < 100.0) glow += thread(i, d2, -at, m);
   }
   if (u_show > 0.5) return glow * 1.15;
   return studio(p, 0.9) * 0.92 + glow * mix(0.35, 1.0, smoothstep(0.25, 0.8, length(p - FLOWER)));
