@@ -1,0 +1,16 @@
+{
+  "title": "Ruffles",
+  "description": "Sheets that grow faster than flat space has room for, so each rim has to ruffle, as coral and carnations do. New sheets keep opening from the middle and the flower never finishes blooming. Ruffle, edge light, zoom, speed and colour are live. Bass frills the sheets and beats light their edges. The Look switch also holds the quiet original from the Hyphi customizers.",
+  "tags": [
+    "flower",
+    "organic",
+    "coral",
+    "shader",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-30"
+}

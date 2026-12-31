@@ -1,0 +1,16 @@
+{
+  "title": "Linked Loops",
+  "description": "Threads of light in which every loop is linked once with every other one (the Hopf fibration). Each is a true circle, and the whole bundle turns in four dimensions, so it swells, leans over and rolls through itself. Number of loops, spread, zoom, speed and colour are live. Bass opens the ring and beats flash the threads. The Look switch also holds the quiet original from the Hyphi customizers.",
+  "tags": [
+    "geometry",
+    "lines",
+    "4d",
+    "shader",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-30"
+}

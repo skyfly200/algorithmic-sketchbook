@@ -1,0 +1,16 @@
+{
+  "title": "Twin Spiral",
+  "description": "A galaxy with two ends: stars and dust wind out of one point and into another. It follows the long side of the screen. Flow from end to end (either way), winding, turn speed, zoom and colour are live. Loudness pushes the stream along and beats light it. The Look switch also holds the quiet original from the Hyphi customizers.",
+  "tags": [
+    "space",
+    "stars",
+    "spiral",
+    "shader",
+    "audio-reactive"
+  ],
+  "tech": [
+    "webgl",
+    "glsl"
+  ],
+  "created": "2026-12-30"
+}
